@@ -1,0 +1,8 @@
+.asset-backup
+_unused-assets
+legacy-v1
+web
+test-results
+playwright-report
+dist
+assets-source/

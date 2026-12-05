@@ -1,0 +1,90 @@
+/**
+ * Background warm-up of the 3D chapters.
+ *
+ * Without this, a chapter's code chunk, textures, models and HDRI only start downloading when the
+ * visitor is already about to see it, so the 3D appears late on the first scroll. After the page has
+ * settled, this imports each chapter's scene module in scroll order. Importing a module runs its
+ * preloadAssets() call, which fills the same loader caches the scene reads from when it mounts.
+ *
+ * On capable devices it then asks that chapter's canvas to build itself off-screen and compile its
+ * shaders, and waits until it has drawn, so by the time the visitor scrolls there the 3D is already
+ * running. Downloading alone was not enough: building and compiling a chapter takes 1-2 s on an
+ * integrated GPU, longer than a visitor takes to scroll the last two screens before it.
+ *
+ * One chapter at a time, in idle time, so the warm-up never competes with itself or with what the
+ * visitor is looking at. Skipped on Data Saver and 2G.
+ */
+import { isConstrainedGPU } from '../utils/device.js';
+import { requestPremount, whenBuildAllowed, whenCanvasReady } from './canvasEvents.js';
+
+const CHAPTERS = [
+  { id: 'campus', load: () => import('../features/campus-tour/three/CampusScene.jsx') },
+  { id: 'library', load: () => import('../features/library/three/LibraryScene.jsx') },
+  { id: 'sports', load: () => import('../features/sports/three/StadiumScene.jsx') },
+  { id: 'convocation', load: () => import('../features/convocation/three/ConvocationScene.jsx') }
+];
+
+let started = false;
+
+const idle = () =>
+  new Promise((resolve) => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(() => resolve(), { timeout: 2500 });
+    else setTimeout(resolve, 400);
+  });
+
+/** Resolves once every URL has finished downloading (or after timeoutMs, whichever is first). */
+function whenDownloaded(urls, timeoutMs = 25000) {
+  if (!urls?.length || !('performance' in window)) return Promise.resolve();
+  const wanted = urls.map((u) => new URL(u, window.location.href).href);
+  const done = () => {
+    const finished = new Set(
+      performance
+        .getEntriesByType('resource')
+        .filter((e) => e.responseEnd > 0)
+        .map((e) => e.name)
+    );
+    return wanted.every((u) => finished.has(u));
+  };
+  return new Promise((resolve) => {
+    const start = performance.now();
+    const check = () => {
+      if (done() || performance.now() - start > timeoutMs) resolve();
+      else setTimeout(check, 250);
+    };
+    check();
+  });
+}
+
+export function shouldWarmUp(connection = typeof navigator !== 'undefined' ? navigator.connection : undefined) {
+  if (!connection) return true;
+  if (connection.saveData) return false;
+  return !/(^|-)2g$/.test(connection.effectiveType || '');
+}
+
+export function warmUpScenes({ delayMs = 1200 } = {}) {
+  if (started || typeof window === 'undefined' || !shouldWarmUp()) return;
+  started = true;
+  // the resource timing buffer defaults to 250 entries; this page loads more than that
+  performance.setResourceTimingBufferSize?.(2000);
+  setTimeout(async () => {
+    const build = !isConstrainedGPU(); // phones only download ahead; they build when the chapter is near
+    for (const chapter of CHAPTERS) {
+      await idle();
+      try {
+        const mod = await chapter.load();
+        await whenDownloaded(mod.PRELOAD_URLS);
+        if (build) {
+          // building a context and uploading textures costs main-thread and GPU-process time: do it in a
+          // scroll pause, and never while the hero film is being scrubbed
+          await whenBuildAllowed();
+          requestPremount(chapter.id);
+          await whenCanvasReady(chapter.id, 20000);
+        }
+      } catch {
+        // a failed warm-up is harmless: the chapter loads normally when reached
+      }
+    }
+    // a marker for the quality tests (QUALITY.md, R5), which measure responsiveness once this is done
+    document.documentElement.dataset.warmup = 'done';
+  }, delayMs);
+}

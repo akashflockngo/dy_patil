@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D Y Patil University Pune — Crafting Futures, Nurturing Excellence</title>
+  <meta name="description" content="D Y Patil University, Pune (Ambi, Talegaon Dabhade). A residential campus with 7 schools — Architecture, Design, Engineering & Technology, Hospitality & Tourism, Law, Management and Pharmacy. Admissions open 2026-27." />
+  <meta name="theme-color" content="#07122b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-loading">
+
+  <!-- ============ LOADER ============ -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="crest">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="none" stroke="#f2b632" stroke-width="2"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#f2b632" stroke-width="1" stroke-dasharray="3 5"/>
+          <path d="M30 78 L60 34 L90 78 Z" fill="none" stroke="#f2b632" stroke-width="2.5"/>
+          <path d="M44 78 V60 H76 V78" fill="none" stroke="#f2b632" stroke-width="2"/>
+          <path d="M60 60 V78" stroke="#f2b632" stroke-width="2"/>
+          <text x="60" y="98" text-anchor="middle" fill="#f2b632" font-family="Cinzel" font-size="10" letter-spacing="2">DYPU</text>
+        </svg>
+      </div>
+      <p class="loader-eyebrow">D Y Patil University · Pune</p>
+      <h1 class="loader-title">Knowledge is Supreme</h1>
+      <div class="loader-bar"><span id="loaderBar"></span></div>
+      <p class="loader-status" id="loaderStatus">Building the campus…</p>
+      <button id="enterBtn" class="btn btn-gold" disabled>Enter the Campus</button>
+      <p class="loader-hint">Scroll to walk through campus · Best with sound on</p>
+    </div>
+  </div>
+
+  <!-- ============ 3D STAGE ============ -->
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div id="fade" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="labels" aria-hidden="true"></div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="brand" data-jump="0">
+      <img src="https://dypatiluniversitypune.edu.in/images/logo.png" alt="D Y Patil University Pune" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+      <span class="brand-text" style="display:none"><b>D Y PATIL</b><small>UNIVERSITY · PUNE</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#top" data-jump="0">The Story</a>
+      <a href="#about">About</a>
+      <a href="#schools">Schools</a>
+      <a href="#life">Campus Life</a>
+      <a href="#placements">Placements</a>
+      <a href="#news">News</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle ambient sound" title="Ambient sound">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3z"/><path class="wave" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+      <a href="#admissions" class="btn btn-gold btn-sm">Apply 2026-27</a>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <!-- ============ STORY HUD ============ -->
+  <nav class="chapter-dots" id="chapterDots" aria-label="Story chapters">
+    <button data-ch="0"><span>The Arrival</span></button>
+    <button data-ch="1"><span>The Gates Open</span></button>
+    <button data-ch="2"><span>The Campus</span></button>
+    <button data-ch="3"><span>The Classroom</span></button>
+    <button data-ch="4"><span>The Library</span></button>
+    <button data-ch="5"><span>The Stadium</span></button>
+    <button data-ch="6"><span>Convocation</span></button>
+  </nav>
+  <div class="story-progress"><span id="storyBar"></span></div>
+  <div class="scroll-hint" id="scrollHint"><span class="mouse"><i></i></span><em>Scroll to open the gates</em></div>
+  <button class="skip-btn" id="skipBtn">Skip the story ↓</button>
+
+  <!-- chapter cards (fixed overlay, driven by scroll) -->
+  <div class="story-cards" id="storyCards">
+    <article class="card card-hero" data-ch="0">
+      <p class="eyebrow">Ambi · Talegaon Dabhade · Pune</p>
+      <h1>Crafting Futures,<br /><em>Nurturing Excellence</em></h1>
+      <p class="lead">Inheriting a legacy of empowerment, D Y Patil University, Pune weaves a tapestry of programmes across seven schools — on a residential campus among the hills of Ambi.</p>
+      <div class="card-actions">
+        <button class="btn btn-gold" data-jump="1">Open the Gates</button>
+        <a href="#admissions" class="btn btn-ghost">Admissions 2026-27</a>
+      </div>
+    </article>
+
+    <article class="card card-left" data-ch="1">
+      <p class="eyebrow">Chapter I</p>
+      <h2>The Gates Open</h2>
+      <p>Since its inception in 1983, the D Y Patil Group of Institutions has opened its gates to dreamers. Today the group spans <b>182+ institutes</b>, including seven universities and campuses, with an alumni community exceeding <b>3,75,000</b>.</p>
+      <div class="mini-stats">
+        <div><b data-count="1983" data-plain>1983</b><span>Group founded</span></div>
+        <div><b data-count="182">182</b><i>+</i><span>Institutes</span></div>
+        <div><b data-count="375">375</b><i>K+</i><span>Alumni</span></div>
+      </div>
+    </article>
+
+    <article class="card card-right" data-ch="2">
+      <p class="eyebrow">Chapter II</p>
+      <h2>A Residential Campus Among the Hills</h2>
+      <p>DYPU Ambi is a residential campus with spacious accommodation and an enviable hill view — smart libraries, studios, labs, workshops, conference halls and amphitheatres, all within walking distance.</p>
+      <ul class="chips">
+        <li>Smart Classrooms</li><li>High-tech Labs</li><li>Workshops</li><li>Amphitheatres</li><li>Hostels</li><li>Sports Café</li><li>Transport</li>
+      </ul>
+      <p class="tip">Tip: tap the glowing labels on the buildings.</p>
+    </article>
+
+    <article class="card card-left" data-ch="3">
+      <p class="eyebrow">Chapter III</p>
+      <h2>Where Learning Comes Alive</h2>
+      <p>Seven schools, one philosophy — learning by doing. Recognised for <b>Implementing Innovative Teaching &amp; Learning Practices (2025)</b>, our classrooms blend lectures, studios, projects and industry mentoring.</p>
+      <ul class="chips">
+        <li>Architecture</li><li>Design</li><li>Engineering &amp; Technology</li><li>Hospitality &amp; Tourism</li><li>Law</li><li>Management</li><li>Pharmacy</li>
+      </ul>
+      <a href="#schools" class="btn btn-ghost btn-sm">Explore programmes →</a>
+    </article>
+
+    <article class="card card-right" data-ch="4">
+      <p class="eyebrow">Chapter IV</p>
+      <h2>The Library</h2>
+      <p>Spacious, well-lit and fully automated. Smart e-terminals locate titles and show abstracts; issue and return are automated with SMS reminders.</p>
+      <ul class="chips">
+        <li>Books &amp; Journals</li><li>Magazines &amp; Reports</li><li>CDs · DVDs · AV</li><li>E-resources &amp; Databases</li><li>Reprography</li><li>Newspaper Clippings</li><li>New Arrivals</li>
+      </ul>
+    </article>
+
+    <article class="card card-left" data-ch="5">
+      <p class="eyebrow">Chapter V</p>
+      <h2>The Multi-Sports Stadium</h2>
+      <p>Sports and physical activity are part of every student's daily routine. An exclusive multi-sports stadium, a sports complex and recreational facilities keep the campus moving from sunrise to floodlights.</p>
+      <ul class="chips">
+        <li>Football</li><li>Athletics Track</li><li>Cricket</li><li>Indoor Games</li><li>Fitness</li>
+      </ul>
+    </article>
+
+    <article class="card card-center" data-ch="6">
+      <p class="eyebrow">Chapter VI · Convocation</p>
+      <h2>Your Story Begins Here</h2>
+      <p>Cheers to the new graduates of D Y Patil University. The next chapter is yours to write.</p>
+      <div class="card-actions center">
+        <a href="#admissions" class="btn btn-gold">Admission Open 2026-27</a>
+        <a href="#schools" class="btn btn-ghost">Find your programme</a>
+      </div>
+    </article>
+  </div>
+
+  <main>
+    <!-- the tall scroll track that drives the film -->
+    <section id="top" class="story-track" aria-label="Cinematic campus story">
+      <div class="ch-anchor" id="ch0"></div><div class="ch-anchor" id="ch1"></div><div class="ch-anchor" id="ch2"></div>
+      <div class="ch-anchor" id="ch3"></div><div class="ch-anchor" id="ch4"></div><div class="ch-anchor" id="ch5"></div><div class="ch-anchor" id="ch6"></div>
+    </section>
+
+    <div class="content">
+      <!-- ============ ABOUT ============ -->
+      <section id="about" class="section about">
+        <div class="wrap grid-2">
+          <div class="reveal">
+            <p class="eyebrow">About the University</p>
+            <h2 class="h2">Fostering Excellence, Empowering Generations</h2>
+            <p>D Y Patil University, Pune is established under the Govt. of Maharashtra Act No. VI of 2019 and recognised by UGC, New Delhi as a self-financed private university. Programmes are approved by AICTE, PCI, BCI, COA and MSBTE.</p>
+            <p>Under the leadership of Dr. Vijay D. Patil and Dr. Shivani Vijay Patil, D Y Patil Technical Campus — nurtured since 2006 — has transformed into a university that carries forward the legacy of the D Y Patil Group, founded in 1983.</p>
+            <blockquote>“Knowledge is Supreme.”<cite>— University motto</cite></blockquote>
+          </div>
+          <div class="stat-grid reveal">
+            <div class="stat"><b data-count="1983" data-plain>0</b><span>Legacy since</span></div>
+            <div class="stat"><b data-count="182">0</b><i>+</i><span>Institutes in the group</span></div>
+            <div class="stat"><b data-count="375">0</b><i>K+</i><span>Alumni worldwide</span></div>
+            <div class="stat"><b data-count="7">0</b><span>Schools on campus</span></div>
+            <div class="stat"><b data-count="25">0</b><i>+</i><span>UG, PG &amp; Ph.D programmes</span></div>
+            <div class="stat"><b data-count="2019" data-plain>0</b><span>University Act No. VI</span></div>
+          </div>
+        </div>
+        <div class="wrap">
+          <div class="councils reveal">
+            <p>Recognitions &amp; Approvals</p>
+            <div class="council-row">
+              <figure><img src="https://dypatiluniversitypune.edu.in/images/councillogo/UGC_India_Logo.png" alt="UGC" loading="lazy" onerror="this.remove()"><figcaption>UGC, New Delhi</figcaption></figure>
+              <figure><img src="https://dypatiluniversitypune.edu.in/images/councillogo/All_India_Council_for_Technical_Education_logo.png" alt="AICTE" loading="lazy" onerror="this.remove()"><figcaption>AICTE</figcaption></figure>
+              <figure><img src="https://dypatiluniversitypune.edu.in/images/councillogo/Logo_of_Bar_Council_of_India.png" alt="BCI" loading="lazy" onerror="this.remove()"><figcaption>BCI</figcaption></figure>
+              <figure><img src="https://dypatiluniversitypune.edu.in/images/councillogo/Council_of_Architecture_logo.jpg" alt="COA" loading="lazy" onerror="this.remove()"><figcaption>COA</figcaption></figure>
+              <figure><img src="https://dypatiluniversitypune.edu.in/images/councillogo/Pharmacy_Council_of_India_Logo.png" alt="PCI" loading="lazy" onerror="this.remove()"><figcaption>PCI</figcaption></figure>
+              <figure><img src="https://dypatiluniversitypune.edu.in/images/councillogo/6-2-2.jpg" alt="MSBTE" loading="lazy" onerror="this.remove()"><figcaption>MSBTE (D.Pharm)</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SCHOOLS ============ -->
+      <section id="schools" class="section schools">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">Schools &amp; Programmes</p>
+            <h2 class="h2">Seven Schools. One Campus. Your Path.</h2>
+            <p>Filter by school or level, search, and tap any programme for details and a quick enquiry.</p>
+          </div>
+          <div class="filters reveal">
+            <div class="tabs" id="schoolTabs" role="tablist"></div>
+            <div class="filter-row">
+              <div class="levels" id="levelTabs"></div>
+              <label class="search"><input type="search" id="progSearch" placeholder="Search programmes…" aria-label="Search programmes" /></label>
+            </div>
+          </div>
+          <div class="prog-grid" id="progGrid"></div>
+          <p class="empty" id="progEmpty" hidden>No programmes match your filters.</p>
+        </div>
+      </section>
+
+      <!-- ============ CAMPUS LIFE ============ -->
+      <section id="life" class="section life">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">Student Life</p>
+            <h2 class="h2">Life at DYPU Ambi</h2>
+            <p>Everything a student needs, on one residential campus.</p>
+          </div>
+          <div class="life-grid" id="lifeGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ PLACEMENTS ============ -->
+      <section id="placements" class="section placements">
+        <div class="wrap grid-2">
+          <div class="reveal">
+            <p class="eyebrow">Training &amp; Placements</p>
+            <h2 class="h2">From Campus to Career</h2>
+            <p>Industry connections and career services start from the first year.</p>
+            <div class="pillars">
+              <div class="pillar"><h3>CIAP</h3><p>Centre for Industry and Academia Partnerships — MoUs, internships, live projects and industry mentors.</p></div>
+              <div class="pillar"><h3>KRITI</h3><p>Centre for Excellence — skills, certifications and hands-on readiness for the job market.</p></div>
+            </div>
+            <p class="contact-line">Training &amp; Placement Office: <a href="tel:+919607975999">+91 96079 75999</a></p>
+          </div>
+          <div class="reveal">
+            <h3 class="h3">Career Services</h3>
+            <ul class="checklist">
+              <li>Competency mapping</li>
+              <li>Communication skills lab</li>
+              <li>Career counselling</li>
+              <li>Mock interviews</li>
+              <li>Aptitude, GD &amp; PI practice</li>
+              <li>Resume review</li>
+            </ul>
+          </div>
+        </div>
+        <div class="marquee" aria-label="Recruiters">
+          <div class="marquee-track" id="recruiters"></div>
+        </div>
+      </section>
+
+      <!-- ============ LEADERSHIP ============ -->
+      <section id="leadership" class="section leadership">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">Leadership</p>
+            <h2 class="h2">A Heritage of Vision and Influence</h2>
+          </div>
+          <div class="leaders">
+            <article class="leader reveal">
+              <div class="avatar">DY</div>
+              <h3>Dr. D. Y. Patil</h3><p class="role">Founder President</p>
+              <p>Padma Shri awardee and former Governor of Bihar, Tripura and West Bengal.</p>
+              <blockquote>“Ego is death of life, death of ego is real life.”</blockquote>
+            </article>
+            <article class="leader reveal">
+              <div class="avatar">VP</div>
+              <h3>Dr. Vijay D. Patil</h3><p class="role">President &amp; Chancellor</p>
+              <p>Educationist, philanthropist and sports enthusiast who has led the transformation of the Ambi campus into a university.</p>
+            </article>
+            <article class="leader reveal">
+              <div class="avatar">SP</div>
+              <h3>Dr. Shivani Vijay Patil</h3><p class="role">Vice President &amp; Pro Chancellor</p>
+              <p>Driving the university's academic vision, student experience and global outlook.</p>
+            </article>
+          </div>
+          <div class="speakers reveal">
+            <h3 class="h3">Corporate Speaks</h3>
+            <p>Industry leaders who have shared their journeys with our students:</p>
+            <ul class="chips light"><li>Mr. Dinesh Nathani</li><li>Mr. Akash Mavle</li><li>Mr. Subhash Talekar</li><li>Mr. Sankalp Sinha</li><li>Dr. Prashant Pansare</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ALUMNI ============ -->
+      <section id="alumni" class="section alumni">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">Alumni Spotlight</p>
+            <h2 class="h2">Voices from Our Campus</h2>
+          </div>
+          <div class="alumni-row" id="alumniRow"></div>
+        </div>
+      </section>
+
+      <!-- ============ NEWS ============ -->
+      <section id="news" class="section news">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">News &amp; Events</p>
+            <h2 class="h2">What's Happening</h2>
+          </div>
+          <div class="news-grid" id="newsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ============ ADMISSIONS ============ -->
+      <section id="admissions" class="section admissions">
+        <div class="wrap grid-2">
+          <div class="reveal">
+            <p class="eyebrow">Admission Open 2026-27</p>
+            <h2 class="h2">Begin Your Chapter</h2>
+            <p>Share a few details and our admissions team will call you back with eligibility, fees and scholarship information.</p>
+            <ol class="steps">
+              <li><b>Enquire</b><span>Fill this form or call +91 844 8444 230</span></li>
+              <li><b>Counselling</b><span>Talk to an admissions counsellor about your programme</span></li>
+              <li><b>Campus visit</b><span>Visit Ambi, Talegaon Dabhade — 9:00 AM to 5:00 PM</span></li>
+              <li><b>Enrol</b><span>Submit documents and confirm your seat</span></li>
+            </ol>
+          </div>
+          <form class="enquiry reveal" id="enquiryForm" novalidate>
+            <h3>Admission Enquiry</h3>
+            <div class="field"><label for="fName">Full name</label><input id="fName" name="name" required autocomplete="name" /><small></small></div>
+            <div class="field-row">
+              <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required autocomplete="email" /><small></small></div>
+              <div class="field"><label for="fPhone">Mobile</label><input id="fPhone" name="phone" type="tel" required inputmode="numeric" maxlength="10" placeholder="10-digit" autocomplete="tel-national" /><small></small></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="fSchool">School</label><select id="fSchool" name="school" required></select><small></small></div>
+              <div class="field"><label for="fProgram">Programme</label><select id="fProgram" name="program" required></select><small></small></div>
+            </div>
+            <div class="field"><label for="fCity">City</label><input id="fCity" name="city" autocomplete="address-level2" /><small></small></div>
+            <label class="consent"><input type="checkbox" id="fConsent" required /> I agree to be contacted by D Y Patil University, Pune about my enquiry.</label>
+            <button class="btn btn-gold btn-block" type="submit">Submit Enquiry</button>
+            <p class="form-note">Demo form: entries are stored in this browser only. Connect it to the admissions CRM before going live.</p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section id="contact" class="section contact">
+        <div class="wrap grid-2">
+          <div class="reveal">
+            <p class="eyebrow">Visit Us</p>
+            <h2 class="h2">D Y Patil University, Pune</h2>
+            <address>Survey 124 &amp; 126, MIDC Road, Ambi,<br />Talegaon Dabhade, Pune 410507,<br />Maharashtra, India</address>
+            <ul class="contact-list">
+              <li><span>Admissions</span><a href="tel:+918448444230">+91 844 8444 230</a></li>
+              <li><span>Placements</span><a href="tel:+919607975999">+91 96079 75999</a></li>
+              <li><span>Email</span><a href="mailto:admissions@dypatiluniversitypune.edu.in">admissions@dypatiluniversitypune.edu.in</a></li>
+              <li><span>Hours</span>9:00 AM to 5:00 PM</li>
+            </ul>
+            <div class="socials">
+              <a href="https://www.facebook.com/dypatiluniversitypune/" target="_blank" rel="noopener">Facebook</a>
+              <a href="https://www.instagram.com/dypatiluniversitypune" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://youtube.com/@DYPatilUniversityPuneAmbi" target="_blank" rel="noopener">YouTube</a>
+              <a href="https://maps.app.goo.gl/zpyxxmDM5u8x3gXW6" target="_blank" rel="noopener">Directions</a>
+            </div>
+          </div>
+          <div class="map reveal">
+            <iframe title="Map of D Y Patil University Pune, Ambi" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=D%20Y%20Patil%20University%20Ambi%20Talegaon%20Dabhade%20Pune&t=&z=14&ie=UTF8&iwloc=&output=embed"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="wrap footer-grid">
+          <div>
+            <b class="footer-brand">D Y PATIL UNIVERSITY · PUNE</b>
+            <p>Crafting Futures, Nurturing Excellence.</p>
+          </div>
+          <div>
+            <h4>Group Campuses</h4>
+            <a href="http://dypatil.edu/" target="_blank" rel="noopener">DY Patil University, Mumbai</a>
+            <a href="http://dypatilhighschool.com/" target="_blank" rel="noopener">DY Patil High School</a>
+            <a href="https://vpsm.dypatil.edu/" target="_blank" rel="noopener">VPSM</a>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <a href="#top" data-jump="0">Replay the story</a>
+            <a href="#schools">Programmes</a>
+            <a href="#admissions">Admissions</a>
+          </div>
+        </div>
+        <p class="copy">© 2026 D Y Patil University Pune | Ambi. All rights reserved.</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- programme modal -->
+  <div class="modal" id="progModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <button class="modal-close" id="mClose" aria-label="Close">×</button>
+      <p class="eyebrow" id="mSchool"></p>
+      <h3 id="mTitle"></h3>
+      <div class="m-meta" id="mMeta"></div>
+      <p id="mDesc"></p>
+      <button class="btn btn-gold" id="mEnquire">Enquire about this programme</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

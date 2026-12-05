@@ -1,0 +1,31 @@
+{
+  "build": {
+    "initialJsGzipKB": 90,
+    "initialCssGzipKB": 15,
+    "lazyChunkGzipKB": 190,
+    "htmlGzipKB": 20,
+    "imageMaxKB": 400,
+    "videoMaxKB": 5120,
+    "threeAssetsTotalKB": 24576
+  },
+  "runtime": {
+    "lcpMs": 2500,
+    "clsMax": 0.1,
+    "inpMs": 200,
+    "minTapTargetPx": 24,
+    "minFontPx": 12,
+    "viewports": [
+      [320, 568],
+      [360, 740],
+      [390, 844],
+      [414, 896],
+      [844, 390],
+      [768, 1024],
+      [1024, 768],
+      [1280, 800],
+      [1440, 900],
+      [1920, 1080],
+      [2560, 1440]
+    ]
+  }
+}

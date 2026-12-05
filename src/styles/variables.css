@@ -1,0 +1,26 @@
+/* =========================================================
+   D Y Patil University Pune — Design Tokens
+   Brand: crimson #A22D35 · navy #252C3E · paper #FFFDF9
+   ========================================================= */
+:root {
+  --crimson: #a22d35;
+  --crimson-d: #7e1f28;
+  --crimson-l: #c4434c;
+  --navy: #252c3e;
+  --ink: #141824;
+  --ink-2: #1c2130;
+  --ivory: #f3f4f6; /* cool neutral for alternating sections */
+  --paper: #ffffff;
+  --sand: #d9c3a1;
+  --sand-l: #efe5d6;
+  --gold: #c9a45c;
+  --muted: #5b6275;
+  --muted-l: #a3a9ba;
+  --line: rgba(37, 44, 62, 0.12);
+  --line-l: rgba(255, 255, 255, 0.14);
+  --display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --r: 6px;
+  --wrap: min(1240px, 90vw);
+}
