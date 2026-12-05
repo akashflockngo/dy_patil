@@ -1,76 +1,83 @@
-import { PROGRAM_LEVELS } from '../../../constants/programsData.js';
+import { Link } from '../../../components/common/Link.jsx';
+import { PROGRAM_LEVELS, programPath } from '../../../constants/programsData.js';
+import { loadDetailPages } from '../../../app/routes.js';
 
 export default function ProgramCatalog({
   programs,
+  schools,
   schoolNames,
   selectedSchool,
-  onClearSchool,
+  onSchoolChange,
   level,
   onLevelChange,
   query,
-  onQueryChange,
-  onSelectProgram
+  onQueryChange
 }) {
   return (
     <div className="programs">
       <div className="prog-bar">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center' }}>
-          <div className="seg" role="tablist" aria-label="Filter programmes by level">
-            {PROGRAM_LEVELS.map((lvl) => (
-              <button
-                key={lvl}
-                type="button"
-                role="tab"
-                aria-selected={level === lvl}
-                className={level === lvl ? 'on' : ''}
-                onClick={() => onLevelChange(lvl)}
-              >
-                {lvl === 'All' ? 'All levels' : lvl}
-              </button>
-            ))}
-          </div>
-
-          {selectedSchool !== 'all' && (
+        <div className="seg" role="tablist" aria-label="Filter programmes by level">
+          {PROGRAM_LEVELS.map((lvl) => (
             <button
+              key={lvl}
               type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={onClearSchool}
-              aria-label={`Clear ${schoolNames[selectedSchool]} filter`}
+              role="tab"
+              aria-selected={level === lvl}
+              className={level === lvl ? 'on' : ''}
+              onClick={() => onLevelChange(lvl)}
             >
-              {schoolNames[selectedSchool]} ×
-            </button>
-          )}
-        </div>
-
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search programmes…"
-          aria-label="Search programmes"
-        />
-      </div>
-
-      {programs.length > 0 ? (
-        <div className="prog-list">
-          {programs.map((prog, idx) => (
-            <button
-              key={prog.n}
-              type="button"
-              className="prog-item"
-              style={{ animationDelay: `${Math.min(idx, 10) * 0.03}s` }}
-              onClick={() => onSelectProgram(prog)}
-            >
-              <div>
-                <b>{prog.n}</b>
-                <small>
-                  {prog.l}, {schoolNames[prog.s]}
-                </small>
-              </div>
-              {prog.i ? <span className="intake">Intake {prog.i}</span> : <span className="intake">{prog.l}</span>}
+              {lvl === 'All' ? 'All levels' : lvl}
             </button>
           ))}
         </div>
+
+        <div className="prog-filters">
+          <select
+            value={selectedSchool}
+            onChange={(e) => onSchoolChange(e.target.value)}
+            aria-label="Filter programmes by school"
+          >
+            <option value="all">All schools</option>
+            {schools.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Search programmes…"
+            aria-label="Search programmes"
+          />
+        </div>
+      </div>
+
+      {programs.length > 0 ? (
+        <ul className="prog-list">
+          {programs.map((prog, idx) => (
+            <li key={prog.slug}>
+              <Link
+                to={programPath(prog)}
+                className="prog-item"
+                style={{ animationDelay: `${Math.min(idx, 10) * 0.03}s` }}
+                onPointerEnter={loadDetailPages}
+                onFocus={loadDetailPages}
+              >
+                <div>
+                  <b>{prog.n}</b>
+                  <small>
+                    {prog.l}, {schoolNames[prog.s]}
+                  </small>
+                </div>
+                <span className="intake">
+                  {prog.i ? `Intake ${prog.i}` : prog.l}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : (
         <p className="empty-state">No programmes match your current filters.</p>
       )}

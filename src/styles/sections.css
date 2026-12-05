@@ -145,8 +145,9 @@
 
 /* testimonials */
 .voices-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
-.quote-card { position: relative; min-height: 340px; }
-.quote { position: absolute; inset: 0; opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); pointer-events: none; }
+/* all quotes share one grid cell, so the card is as tall as the longest quote and nothing spills over the photos below */
+.quote-card { display: grid; }
+.quote { grid-area: 1 / 1; opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); pointer-events: none; }
 .quote.on { opacity: 1; transform: none; pointer-events: auto; }
 .quote blockquote { font-family: var(--display); font-size: clamp(1.35rem, 2.2vw, 2rem); line-height: 1.35; font-weight: 500; }
 .quote blockquote::before { content: '“'; display: block; font-size: 5rem; line-height: 0.6; color: var(--crimson); margin-bottom: 0.6rem; }
@@ -217,7 +218,7 @@
 /* footer */
 .footer { background: var(--ink); color: rgba(255, 255, 255, 0.75); padding: clamp(4rem, 8vw, 6rem) 0 2rem; position: relative; overflow: hidden; }
 .footer::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: url('/media/brand/city.png') repeat-x bottom / auto 120px; opacity: 0.06; pointer-events: none; filter: invert(1); }
-.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 2rem; position: relative; z-index: 1; }
+.foot-grid { display: grid; grid-template-columns: 1.3fr 1fr 0.9fr 1fr 1.1fr; gap: 2rem; position: relative; z-index: 1; }
 .foot-grid .foot-title { color: #fff; font-family: var(--sans); font-size: 1rem; font-weight: 600; letter-spacing: 0; margin: 0 0 1rem; }
 .foot-grid a { display: block; font-size: 0.92rem; padding: 0.22rem 0; transition: color 0.3s; }
 .foot-grid a:hover { color: #fff; }
@@ -226,6 +227,9 @@
 .foot-brand b { font-family: var(--display); font-size: 1.4rem; display: block; line-height: 1.1; }
 .foot-brand small { font-size: 0.75rem; letter-spacing: 0.14em; }
 .foot-grid address { font-style: normal; font-size: 0.92rem; margin-bottom: 0.8rem; }
+.foot-credit { display: flex; align-items: center; gap: 0.7rem; }
+.foot-credit a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.foot-credit img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; }
 .foot-hours { font-size: 0.84rem; color: var(--muted-l); margin-top: 0.6rem; }
 .map { border-radius: 18px; overflow: hidden; height: 100%; min-height: 220px; border: 1px solid var(--line-l); }
 .map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(0.6) invert(0.9) hue-rotate(180deg) contrast(0.9); }
@@ -289,16 +293,16 @@
 .tour-dots button { border-radius: 4px; }
 .tour-head .lede { margin-top: 0.8rem; font-size: 1rem; }
 
-/* schools: selectable index */
+/* schools: index of school pages */
 .school-index ul { list-style: none; border-top: 2px solid var(--navy); }
 .school-row { width: 100%; display: grid; grid-template-columns: 40px minmax(0, 1.1fr) minmax(0, 1.4fr) auto; gap: 1.4rem; align-items: center; padding: 1.15rem 0.4rem; border-bottom: 1px solid var(--line); text-align: left; transition: background-color 0.2s; }
 .school-row img { width: 40px; height: 40px; object-fit: contain; }
 .school-name { font-family: var(--display); font-size: 1.25rem; font-weight: 600; }
 .school-line { color: var(--muted); font-size: 0.93rem; }
 .school-count { font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
-.school-row:hover { background: #fff; }
-.school-row.on { background: #fff; box-shadow: inset 3px 0 0 var(--crimson); }
-.school-row.on .school-count { color: var(--crimson); font-weight: 600; }
+.school-row { color: inherit; text-decoration: none; }
+.school-row:hover, .school-row:focus-visible { background: #fff; }
+.school-row:hover .school-name { color: var(--crimson); }
 .school-help { margin-top: 1.2rem; color: var(--muted); }
 .school-help a { color: var(--crimson); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .programs { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
@@ -307,15 +311,18 @@
 .seg button { padding: 0.6rem 1rem; font-size: 0.9rem; font-weight: 500; color: var(--muted); min-height: 42px; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: var(--navy); color: #fff; }
+.prog-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; min-width: 0; max-width: 100%; }
+.prog-filters > * { flex: 1 1 13rem; min-width: 0; width: 100%; }
+.prog-filters select { border: 1px solid #c9ccd5; border-radius: 6px; padding: 0.65rem 0.9rem; font: inherit; min-height: 44px; background: #fff; color: var(--ink); max-width: 100%; }
+.prog-filters select:focus { outline: 2px solid var(--crimson); outline-offset: 1px; }
 .prog-bar input { border: 1px solid #c9ccd5; border-radius: 6px; padding: 0.65rem 0.9rem; font: inherit; min-width: min(320px, 100%); min-height: 44px; background: #fff; }
 .prog-bar input:focus { outline: 2px solid var(--crimson); outline-offset: 1px; }
-.prog-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 2rem; border-top: 1px solid var(--line); }
-.prog-item { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.95rem 0.2rem; border-bottom: 1px solid var(--line); text-align: left; }
+.prog-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 2rem; border-top: 1px solid var(--line); }
+.prog-item { color: inherit; text-decoration: none; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; padding: 0.95rem 0.2rem; border-bottom: 1px solid var(--line); text-align: left; }
 .prog-item:hover b { color: var(--crimson); }
 .prog-item b { font-size: 1rem; font-weight: 600; display: block; }
 .prog-item small { color: var(--muted); font-size: 0.85rem; }
 .prog-item .intake { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
-.modal-school { color: var(--crimson); font-weight: 600; margin-bottom: 0.4rem; }
 
 /* labs */
 .lab { border-radius: 4px; }

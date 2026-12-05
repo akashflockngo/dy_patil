@@ -3,7 +3,7 @@ import { AppProvider } from '../../../app/providers/AppProvider.jsx';
 import { Toast } from '../../../components/ui/index.js';
 import { useApp } from '../../../app/providers/AppProvider.jsx';
 import ApplySection from '../sections/ApplySection.jsx';
-import SchoolsSection from '../../schools/sections/SchoolsSection.jsx';
+import EnquiryForm from '../components/EnquiryForm.jsx';
 
 function ToastHost() {
   const { toast } = useApp();
@@ -64,18 +64,16 @@ describe('Admissions Enquiry Flow', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Thank you, Karan!/i);
   });
 
-  it('pre-fills school and programme when clicking Enquire from ProgramModal', () => {
+  it('starts pre-filled with the programme a page is about, with its own element ids', () => {
     render(
       <AppProvider>
-        <SchoolsSection />
-        <ApplySection />
+        <EnquiryForm idPrefix="p" initialSchool="arch" initialProgram="B.Arch" />
       </AppProvider>
     );
 
-    fireEvent.click(screen.getByText('B.Arch').closest('button'));
-    fireEvent.click(screen.getByRole('button', { name: /Enquire about this programme/i }));
-
     expect(screen.getByLabelText('School').value).toBe('arch');
     expect(screen.getByLabelText('Programme').value).toBe('B.Arch');
+    expect(document.getElementById('pName')).toBeInTheDocument();
+    expect(document.getElementById('fName')).toBeNull();
   });
 });

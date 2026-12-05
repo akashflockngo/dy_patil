@@ -1,0 +1,200 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_environment:
+        description: Vercel target environment
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - preview
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  quality:
+    name: Lint, Unit Tests, Build & Budgets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit & component tests
+        run: npm test
+
+      - name: Build & prerender
+        run: npm run build
+
+      - name: Check size budgets
+        run: npm run check:budgets
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-build
+          path: dist
+          retention-days: 3
+
+  e2e:
+    name: Playwright Cross-Browser E2E
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-build
+          path: dist
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers & system deps
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Run Playwright E2E suite
+        env:
+          E2E_CHANNELS: ''
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Vercel
+    needs: [quality, e2e]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    environment:
+      name: ${{ (github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.deploy_environment == 'preview')) && 'Preview' || 'Production' }}
+      url: ${{ steps.vercel_deploy.outputs.url }}
+    steps:
+      - name: Check Vercel secrets
+        id: check_secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::Missing Vercel secrets. Add VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID in GitHub repository Settings -> Secrets and variables -> Actions."
+              exit 1
+            else
+              echo "::warning::Skipping GitHub Actions Vercel deploy because VERCEL_TOKEN, VERCEL_ORG_ID, or VERCEL_PROJECT_ID secret is not set yet."
+              {
+                echo "### Vercel deployment skipped"
+                echo "Add \`VERCEL_TOKEN\`, \`VERCEL_ORG_ID\`, and \`VERCEL_PROJECT_ID\` under **Settings -> Secrets and variables -> Actions** to enable automated GitHub Actions deployment."
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+
+      - name: Checkout repository
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: npm ci
+
+      - name: Install Vercel CLI
+        if: steps.check_secrets.outputs.configured == 'true'
+        run: npm install -g vercel@latest
+
+      - name: Pull Vercel environment & project config
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ inputs.deploy_environment }}" = "preview" ]; then
+            vercel pull --yes --environment=preview --token="${{ secrets.VERCEL_TOKEN }}"
+          else
+            vercel pull --yes --environment=production --token="${{ secrets.VERCEL_TOKEN }}"
+          fi
+
+      - name: Build Vercel project artifacts
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ inputs.deploy_environment }}" = "preview" ]; then
+            vercel build --token="${{ secrets.VERCEL_TOKEN }}"
+          else
+            vercel build --prod --token="${{ secrets.VERCEL_TOKEN }}"
+          fi
+
+      - name: Deploy prebuilt artifact to Vercel
+        id: vercel_deploy
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ inputs.deploy_environment }}" = "preview" ]; then
+            DEPLOY_URL=$(vercel deploy --prebuilt --token="${{ secrets.VERCEL_TOKEN }}")
+          else
+            DEPLOY_URL=$(vercel deploy --prebuilt --prod --token="${{ secrets.VERCEL_TOKEN }}")
+          fi
+          echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Vercel Deployment Complete"
+            echo "- **URL:** $DEPLOY_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

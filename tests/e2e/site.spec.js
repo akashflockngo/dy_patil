@@ -178,7 +178,7 @@ test.describe('hero film', () => {
 });
 
 test.describe('features', () => {
-  test('navigation, programme catalogue, modal and FAQ', async ({ page, isMobile }) => {
+  test('navigation, programme catalogue and FAQ', async ({ page, isMobile }) => {
     const errors = watchErrors(page);
     await ready(page);
 
@@ -190,16 +190,11 @@ test.describe('features', () => {
     }
     await expect(page.locator('#schools h2')).toBeInViewport({ timeout: 20_000 });
 
-    // filter by a school, then open and close a programme
-    await page.locator('.school-row').first().click();
-    await expect(page.locator('.school-row').first()).toHaveAttribute('aria-pressed', 'true');
-    const first = page.locator('.prog-item').first();
-    await first.scrollIntoViewIfNeeded();
-    await first.click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
+    // filter the catalogue by school; programmes link to their own pages (covered in pages.spec.js)
+    await page.getByLabel('Filter programmes by school').selectOption('pharm');
+    await expect(page.locator('.prog-item')).toHaveCount(3);
+    await expect(page.locator('.prog-item').first()).toHaveAttribute('href', /^\/programmes\//);
+    await page.getByLabel('Filter programmes by school').selectOption('all');
 
     // search with no match shows the empty state
     await page.getByLabel('Search programmes').fill('zzzz');

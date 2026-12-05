@@ -79,16 +79,29 @@ export async function startDistServer({ port = 0, host = '127.0.0.1' } = {}) {
       return enquiryHandler(req, res);
     }
 
-    const file = path.join(dist, urlPath === '/' ? 'index.html' : urlPath);
-    if (!file.startsWith(dist) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      return res.end('Not found');
+    // like the host: /programmes/mba serves programmes/mba/index.html, unknown paths get 404.html
+    let file = path.join(dist, urlPath);
+    if (file.startsWith(dist) && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    let status = 200;
+    if (!file.startsWith(dist) || !fs.existsSync(file)) {
+      const page404 = path.join(dist, '404.html');
+      if (!fs.existsSync(page404) || path.extname(urlPath)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        return res.end('Not found');
+      }
+      file = page404;
+      status = 404;
     }
     const h = headersFor(urlPath, rules);
     delete h['Strict-Transport-Security']; // meaningless over local http
     // local server is plain http, so this directive would break it; everything else is enforced as deployed
     if (h['Content-Security-Policy']) h['Content-Security-Policy'] = h['Content-Security-Policy'].replace(/;\s*upgrade-insecure-requests/, '');
-    sendFile(req, res, file, { ...h, 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    if (status === 404) {
+      res.writeHead(404, { ...h, 'Content-Type': type });
+      return fs.createReadStream(file).pipe(res);
+    }
+    sendFile(req, res, file, { ...h, 'Content-Type': type });
   });
 
   await new Promise((r) => server.listen(port, host, r));

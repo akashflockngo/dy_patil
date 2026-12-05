@@ -1,12 +1,15 @@
 import { Crest } from '../ui/index.js';
 import { CONTACT } from '../../constants/campusData.js';
 import { EXPLORE_LINKS, GROUP_CAMPUSES } from '../../constants/navigation.js';
-import { scrollToTarget } from '../../hooks/useScrollProgress.js';
+import { SCHOOLS, schoolPath } from '../../constants/programsData.js';
+import { goToSection, navigate, sectionHref } from '../../app/router.js';
+import { Link } from '../common/Link.jsx';
 
-export function Footer() {
+export function Footer({ isHome = true }) {
   const handleAnchor = (e, href) => {
     e.preventDefault();
-    scrollToTarget(href);
+    if (href === '#top' && !isHome) navigate('/');
+    else goToSection(href);
   };
 
   return (
@@ -44,9 +47,18 @@ export function Footer() {
           <div>
             <h2 className="foot-title">Explore</h2>
             {EXPLORE_LINKS.map(({ href, label }) => (
-              <a key={href} href={href} onClick={(e) => handleAnchor(e, href)}>
+              <a key={href} href={sectionHref(href, isHome)} onClick={(e) => handleAnchor(e, href)}>
                 {label}
               </a>
+            ))}
+          </div>
+
+          <div>
+            <h2 className="foot-title">Schools</h2>
+            {SCHOOLS.map((s) => (
+              <Link key={s.id} to={schoolPath(s)}>
+                {s.name.replace(/^School of /, '')}
+              </Link>
             ))}
           </div>
 
@@ -74,6 +86,15 @@ export function Footer() {
         <div className="foot-bottom">
           <p>© {new Date().getFullYear()} D Y Patil University Pune | Ambi. All rights reserved.</p>
           <p>Established under Govt. of Maharashtra Act No. VI of 2019. Recognised by the UGC.</p>
+          <p className="foot-credit">
+            <img src="/media/people/akash-kumar-shukla.jpg" alt="" width="40" height="40" loading="lazy" />
+            <span>
+              Website designed and developed by{' '}
+              <a href="https://www.linkedin.com/in/akash-shukla-962895328" target="_blank" rel="noopener noreferrer">
+                Akash Kumar Shukla
+              </a>
+            </span>
+          </p>
         </div>
       </div>
     </footer>

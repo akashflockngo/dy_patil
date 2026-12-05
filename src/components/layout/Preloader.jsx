@@ -1,22 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Crest } from '../ui/index.js';
-import { startScroll, stopScroll } from '../../hooks/useScrollProgress.js';
+import { scrollToTarget, startScroll, stopScroll } from '../../hooks/useScrollProgress.js';
 import { useApp } from '../../app/providers/AppProvider.jsx';
+import { elementForHash } from '../../app/router.js';
 import { whenCanvasReady } from '../../three/canvasEvents.js';
-import { useLoadProgress } from '../../three/loadProgress.js';
+import { reportStage, useLoadProgress } from '../../three/loadProgress.js';
 
+// Never hold the visitor longer than this, even on a very slow connection: past it the page opens and
+// the remaining scenes keep loading in the background (each still appears when it is reached).
+const MAX_WAIT_MS = 30000;
+
+/**
+ * Loading screen for the home page. It stays until every 3D scene is prepared (see three/loadProgress.js):
+ * 100% is shown only when the gate, campus, library, stadium and convocation scenes are all ready.
+ */
 export function Preloader() {
-  const { progress, active } = useLoadProgress();
+  const { progress, done: scenesReady, label } = useLoadProgress();
   const { webglEnabled } = useApp();
   const [done, setDone] = useState(false);
   const [minTime, setMinTime] = useState(false);
-  // the opening gate scene has drawn (downloads finishing is not enough: shaders still have to compile)
-  const [gateReady, setGateReady] = useState(false);
+  const [shown, setShown] = useState(0); // the number on screen, counting smoothly up to `progress`
+  const shownRef = useRef(0);
 
+  // the opening gate scene has drawn its first frame (downloads alone are not enough: shaders compile)
   useEffect(() => {
     if (!webglEnabled) return undefined;
     let live = true;
-    whenCanvasReady('top', 6000).then(() => live && setGateReady(true));
+    whenCanvasReady('top', 15000).then((ok) => live && reportStage('top', ok ? { built: true } : { skipped: true }));
     return () => {
       live = false;
     };
@@ -26,51 +36,78 @@ export function Preloader() {
     stopScroll();
     document.body.style.overflow = 'hidden';
     window.scrollTo(0, 0);
-    const minMs = webglEnabled ? 550 : 250;
-    const t = setTimeout(() => setMinTime(true), minMs);
+    const t = setTimeout(() => setMinTime(true), webglEnabled ? 900 : 250);
     return () => {
       clearTimeout(t);
       document.body.style.overflow = '';
     };
   }, [webglEnabled]);
 
+  // count the displayed number towards the real progress instead of jumping between values
+  const target = webglEnabled ? progress : 100;
+  useEffect(() => {
+    let raf = 0;
+    const step = () => {
+      const current = shownRef.current;
+      if (current >= target) return;
+      const next = Math.min(target, current + Math.max(0.4, (target - current) * 0.12));
+      shownRef.current = next;
+      setShown(next);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+
+  const ready = !webglEnabled || scenesReady;
+  const counted = Math.floor(shown) >= 100 || !webglEnabled;
+
   useEffect(() => {
     if (done) {
       document.body.style.overflow = '';
       startScroll();
+      // arrived with a section in the address (/#schools, or from a link on another page): go there now
+      const target = elementForHash(window.location.hash);
+      if (target) scrollToTarget(target, { immediate: true, force: true });
       return undefined;
     }
-    if (!webglEnabled && minTime) {
-      setDone(true);
-      return undefined;
-    }
-    if (minTime && gateReady && !active && progress >= 100) {
-      const t = setTimeout(() => setDone(true), 220);
+    if (minTime && ready && counted) {
+      const t = setTimeout(() => setDone(true), 350); // let 100% register before the screen lifts
       return () => clearTimeout(t);
     }
     return undefined;
-  }, [done, minTime, gateReady, active, progress, webglEnabled]);
+  }, [done, minTime, ready, counted]);
 
-  // Safety timeout: never trap the visitor or block LCP on slow networks
   useEffect(() => {
-    const t = setTimeout(() => setDone(true), 6500);
+    const t = setTimeout(() => setDone(true), MAX_WAIT_MS);
     return () => clearTimeout(t);
   }, []);
 
-  const displayProgress = webglEnabled ? Math.round(progress) : 100;
+  const pct = Math.floor(shown);
+  let stepText = 'Loading';
+  if (pct >= 100) stepText = 'Ready';
+  else if (webglEnabled) stepText = scenesReady ? 'Finishing' : `Preparing the ${label.toLowerCase()}`;
 
   return (
     <div className={`preloader ${done ? 'done' : ''}`} aria-hidden={done}>
       <div className="pl-inner">
         <Crest size={64} className="pl-crest" />
         <p className="pl-kicker">D Y Patil University, Pune | Ambi</p>
-        <p className="pl-title">
-          Knowledge is Supreme
-        </p>
-        <div className="pl-bar">
-          <span style={{ transform: `scaleX(${Math.max(0.04, displayProgress / 100)})` }} />
+        <p className="pl-title">Knowledge is Supreme</p>
+        <div
+          className="pl-bar"
+          role="progressbar"
+          aria-label="Preparing the campus in 3D"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+        >
+          <span style={{ transform: `scaleX(${Math.max(0.02, shown / 100)})` }} />
         </div>
-        <p className="pl-pct">{displayProgress}%</p>
+        <div className="pl-status">
+          <span className="pl-step">{stepText}</span>
+          <span className="pl-pct">{pct}%</span>
+        </div>
       </div>
     </div>
   );

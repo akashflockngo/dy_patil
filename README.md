@@ -48,6 +48,16 @@ Quality benchmarks and engineering rules: [QUALITY.md](QUALITY.md).
 `public/_headers` carries the same headers for Netlify or Cloudflare Pages, but the enquiry API
 (`api/enquiry.js`) is written for Vercel's Node runtime.
 
+### Automated CI/CD (GitHub Actions → Vercel)
+
+[ci-cd.yml](.github/workflows/ci-cd.yml) runs on every push/PR to `main`:
+1. `lint`, unit/component tests (`npm test`), production build + prerender, and size budgets (`npm run check:budgets`).
+2. Cross-browser Playwright E2E tests (`chromium`, `firefox`, `webkit`, `android`, `iphone`).
+3. Vercel deployment (Preview on PRs, Production on `main` pushes) when these GitHub repository secrets are set under **Settings → Secrets and variables → Actions**:
+   - `VERCEL_TOKEN` — Vercel personal access token
+   - `VERCEL_ORG_ID` — from `.vercel/project.json` (`orgId`) after running `npx vercel link`
+   - `VERCEL_PROJECT_ID` — from `.vercel/project.json` (`projectId`) after running `npx vercel link`
+
 ## Enquiry form → Google Sheet + email
 
 Setup takes about 10 minutes: see [integrations/google-sheets/README.md](integrations/google-sheets/README.md).

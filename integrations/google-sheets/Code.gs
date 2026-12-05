@@ -168,11 +168,23 @@ function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-/** Run once from the editor to create the sheet header and grant permissions. */
+/**
+ * Run once from the editor: grants the permissions, creates the sheet header, and sends a test.
+ * With the automated setup (README, "Set up with clasp"), the secret arrives in a temporary file
+ * Secret.gs that defines INITIAL_WEBHOOK_SECRET; it is copied into the script properties here and the
+ * file is removed from the project afterwards. With the manual setup, set WEBHOOK_SECRET yourself.
+ */
 function setup() {
+  var props = PropertiesService.getScriptProperties();
+  if (typeof INITIAL_WEBHOOK_SECRET !== 'undefined' && INITIAL_WEBHOOK_SECRET && !props.getProperty('WEBHOOK_SECRET')) {
+    props.setProperty('WEBHOOK_SECRET', INITIAL_WEBHOOK_SECRET);
+    console.log('WEBHOOK_SECRET installed.');
+  }
+  if (!props.getProperty('WEBHOOK_SECRET')) throw new Error('Set WEBHOOK_SECRET in Project Settings → Script properties first.');
   getSheet_();
   console.log('Sheet ready: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
-  console.log('Notifications go to: ' + (PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || Session.getEffectiveUser().getEmail()));
+  console.log('Notifications go to: ' + (props.getProperty('NOTIFY_EMAIL') || Session.getEffectiveUser().getEmail()));
+  testEnquiry();
 }
 
 /** Run from the editor to test the sheet and both emails without the website. */

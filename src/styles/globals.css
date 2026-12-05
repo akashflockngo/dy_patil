@@ -44,17 +44,22 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .reveal { opacity: 1; }
 
 /* ---------- preloader ---------- */
-.preloader { position: fixed; inset: 0; z-index: 200; background: var(--ink); color: #fff; display: grid; place-items: center; transition: opacity 1s var(--ease) 0.2s, visibility 1s 0.2s; }
-.preloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
-.pl-inner { text-align: center; width: min(420px, 84vw); }
+.preloader { position: fixed; inset: 0; z-index: 200; background: var(--ink); color: #fff; display: grid; place-items: center; transition: transform 1.1s cubic-bezier(0.76, 0, 0.24, 1) 0.25s, visibility 0s 1.4s; }
+/* when everything is ready the screen lifts away like a curtain, revealing the gate behind it */
+.preloader.done { transform: translateY(-100%); visibility: hidden; pointer-events: none; }
+.preloader.done .pl-inner { opacity: 0; transform: translateY(-24px); }
+.pl-inner { transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
+.pl-inner { text-align: center; width: min(500px, 86vw); }
 .pl-crest { margin: 0 auto 1.6rem; color: #fff; animation: plIn 1.6s var(--ease) both; filter: drop-shadow(0 10px 30px rgba(162, 45, 53, 0.5)); }
 @keyframes plIn { from { opacity: 0; transform: translateY(20px) scale(0.9); } }
 .pl-kicker { font-size: 0.9rem; letter-spacing: 0.02em; color: var(--muted-l); }
 .pl-title { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 5vw, 2.8rem); margin: 0.6rem 0 2rem; }
 .pl-title em { font-style: normal; }
-.pl-bar { height: 1px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
-.pl-bar span { display: block; height: 100%; background: var(--crimson-l); transform-origin: left; transition: transform 0.4s var(--ease); }
-.pl-pct { margin-top: 0.8rem; font-size: 0.75rem; letter-spacing: 0.2em; color: var(--muted-l); font-variant-numeric: tabular-nums; }
+.pl-bar { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.pl-bar span { display: block; height: 100%; border-radius: inherit; background: var(--crimson-l); transform-origin: left; }
+.pl-status { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 0.9rem; }
+.pl-step { font-size: 0.85rem; color: var(--muted-l); text-align: left; }
+.pl-pct { font-family: var(--display); font-size: 1.5rem; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; min-width: 3.2ch; text-align: right; }
 
 /* ---------- nav ---------- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.1rem clamp(1.2rem, 3.5vw, 3rem); color: #fff; transition: background 0.5s, color 0.5s, padding 0.5s var(--ease), transform 0.6s var(--ease), box-shadow 0.5s; }
@@ -98,11 +103,6 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .modal-close { position: absolute; top: 1rem; right: 1rem; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; color: var(--muted); transition: background 0.25s, color 0.25s; }
 .modal-close:hover { background: var(--ivory); color: var(--navy); }
 .modal-box h3 { font-family: var(--display); font-size: clamp(1.4rem, 2.5vw, 1.85rem); line-height: 1.2; margin-bottom: 0.8rem; padding-right: 2rem; }
-.modal-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.1rem; }
-.modal-badge { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-.modal-badge + .modal-badge::before { content: '/'; margin-right: 0.45rem; color: var(--line); }
-.modal-badge.accent { color: var(--crimson); }
-.modal-desc { color: var(--muted); font-size: 0.96rem; margin-bottom: 1.6rem; }
 
 .toast { position: fixed; left: 50%; bottom: 2rem; z-index: 160; transform: translate(-50%, calc(100% + 2rem)); opacity: 0; visibility: hidden; background: var(--navy); color: #fff; border: 1px solid rgba(255, 255, 255, 0.14); padding: 0.9rem 1.4rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55); transition: transform 0.45s var(--ease), opacity 0.45s var(--ease), visibility 0.45s; max-width: 90vw; text-align: center; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }

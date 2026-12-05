@@ -16,6 +16,7 @@
  */
 import { isConstrainedGPU } from '../utils/device.js';
 import { requestPremount, whenBuildAllowed, whenCanvasReady } from './canvasEvents.js';
+import { reportStage } from './loadProgress.js';
 
 const CHAPTERS = [
   { id: 'campus', load: () => import('../features/campus-tour/three/CampusScene.jsx') },
@@ -32,8 +33,11 @@ const idle = () =>
     else setTimeout(resolve, 400);
   });
 
-/** Resolves once every URL has finished downloading (or after timeoutMs, whichever is first). */
-function whenDownloaded(urls, timeoutMs = 25000) {
+/**
+ * Resolves once every URL has finished downloading (or after timeoutMs, whichever is first), calling
+ * onProgress(0..1) with the share already downloaded.
+ */
+function whenDownloaded(urls, onProgress = () => {}, timeoutMs = 25000) {
   if (!urls?.length || !('performance' in window)) return Promise.resolve();
   const wanted = urls.map((u) => new URL(u, window.location.href).href);
   const done = () => {
@@ -43,7 +47,9 @@ function whenDownloaded(urls, timeoutMs = 25000) {
         .filter((e) => e.responseEnd > 0)
         .map((e) => e.name)
     );
-    return wanted.every((u) => finished.has(u));
+    const count = wanted.filter((u) => finished.has(u)).length;
+    onProgress(count / wanted.length);
+    return count === wanted.length;
   };
   return new Promise((resolve) => {
     const start = performance.now();
@@ -62,17 +68,25 @@ export function shouldWarmUp(connection = typeof navigator !== 'undefined' ? nav
 }
 
 export function warmUpScenes({ delayMs = 1200 } = {}) {
-  if (started || typeof window === 'undefined' || !shouldWarmUp()) return;
+  if (started || typeof window === 'undefined') return;
   started = true;
+  if (!shouldWarmUp()) {
+    // Data Saver or 2G: nothing is fetched ahead; each chapter loads when the visitor reaches it
+    CHAPTERS.forEach(({ id }) => reportStage(id, { skipped: true }));
+    return;
+  }
   // the resource timing buffer defaults to 250 entries; this page loads more than that
   performance.setResourceTimingBufferSize?.(2000);
   setTimeout(async () => {
     const build = !isConstrainedGPU(); // phones only download ahead; they build when the chapter is near
+    // the opening scene first: chapters download after it, so they never slow the first thing seen
+    await whenCanvasReady('top', 15000);
     for (const chapter of CHAPTERS) {
       await idle();
       try {
         const mod = await chapter.load();
-        await whenDownloaded(mod.PRELOAD_URLS);
+        await whenDownloaded(mod.PRELOAD_URLS, (share) => reportStage(chapter.id, { download: share }));
+        reportStage(chapter.id, { download: 1 });
         if (build) {
           // building a context and uploading textures costs main-thread and GPU-process time: do it in a
           // scroll pause, and never while the hero film is being scrubbed
@@ -80,8 +94,11 @@ export function warmUpScenes({ delayMs = 1200 } = {}) {
           requestPremount(chapter.id);
           await whenCanvasReady(chapter.id, 20000);
         }
+        // phones stop at downloading: they build a chapter only when it is near, to stay within GPU memory
+        reportStage(chapter.id, { built: true });
       } catch {
         // a failed warm-up is harmless: the chapter loads normally when reached
+        reportStage(chapter.id, { skipped: true });
       }
     }
     // a marker for the quality tests (QUALITY.md, R5), which measure responsiveness once this is done

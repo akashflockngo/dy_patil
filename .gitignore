@@ -11,3 +11,5 @@ _unused-assets/
 test-results/
 playwright-report/
 .vite/
+# clasp working folder: project ids and the one-time secret file
+integrations/google-sheets/.deploy/

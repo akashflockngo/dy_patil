@@ -49,6 +49,8 @@ export function scrollToTarget(target, opts = {}) {
 }
 
 export const stopScroll = () => lenis && lenis.stop();
+/** Re-measures the page; needed straight after the page's height changes (switching between pages). */
+export const resizeScroll = () => lenis && lenis.resize();
 export const startScroll = () => lenis && lenis.start();
 
 /** 0..1 progress of a tall (sticky) section: 0 when top hits viewport top, 1 when bottom hits viewport bottom */
