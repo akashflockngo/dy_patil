@@ -4,6 +4,7 @@ import { scrollToTarget } from '../../../hooks/useScrollProgress.js';
 import { CONTACT } from '../../../constants/campusData.js';
 import EnquiryForm from '../../admissions/components/EnquiryForm.jsx';
 import { CHECKED_ON } from '../data/details.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 /** Moves to a section of the current page, below the sticky section bar. */
 export function jumpTo(id) {
@@ -40,9 +41,9 @@ export function PageHero({ photo, crumbs, title, subtitle, children }) {
       <div className="pg-hero-shade" aria-hidden="true" />
       <div className="wrap pg-hero-inner">
         <Breadcrumbs items={crumbs} />
-        <h1 id="page-title" className="display xl" tabIndex={-1}>
+        <Heading as="h1" id="page-title" className="display xl" tabIndex={-1}>
           {title}
-        </h1>
+        </Heading>
         {subtitle && (
           <p className="lede light">
             {subtitle}
@@ -254,7 +255,7 @@ export function MobileActions({ label = 'Enquire now' }) {
     };
   }, []);
   return (
-    <div className={`pg-mobile-bar ${hide ? 'off' : ''}`} aria-hidden={hide}>
+    <div className={`pg-mobile-bar ${hide ? 'off' : ''}`} aria-hidden={hide} data-motion="off">
       <a className="btn btn-glass btn-sm" href={`tel:${CONTACT.admissionsTel}`} tabIndex={hide ? -1 : undefined}>
         Call
       </a>

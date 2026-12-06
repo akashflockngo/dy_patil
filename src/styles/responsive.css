@@ -59,7 +59,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
   .marquee-track { animation: none; }
   .scroll-hint .mouse i { animation: none; }
   .preloader { transition: opacity 0.6s, visibility 0s 0.6s; }

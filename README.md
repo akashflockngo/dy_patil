@@ -48,20 +48,24 @@ Quality benchmarks and engineering rules: [QUALITY.md](QUALITY.md).
 `public/_headers` carries the same headers for Netlify or Cloudflare Pages, but the enquiry API
 (`api/enquiry.js`) is written for Vercel's Node runtime.
 
-### Automated CI/CD (GitHub Actions → Vercel)
-
-[ci-cd.yml](.github/workflows/ci-cd.yml) runs on every push/PR to `main`:
-1. `lint`, unit/component tests (`npm test`), production build + prerender, and size budgets (`npm run check:budgets`).
-2. Cross-browser Playwright E2E tests (`chromium`, `firefox`, `webkit`, `android`, `iphone`).
-3. Vercel deployment (Preview on PRs, Production on `main` pushes) when these GitHub repository secrets are set under **Settings → Secrets and variables → Actions**:
-   - `VERCEL_TOKEN` — Vercel personal access token
-   - `VERCEL_ORG_ID` — from `.vercel/project.json` (`orgId`) after running `npx vercel link`
-   - `VERCEL_PROJECT_ID` — from `.vercel/project.json` (`projectId`) after running `npx vercel link`
-
 ## Enquiry form → Google Sheet + email
 
 Setup takes about 10 minutes: see [integrations/google-sheets/README.md](integrations/google-sheets/README.md).
 The sheet can be downloaded as an Excel file (.xlsx) at any time.
+
+## Pages
+
+| Address | Page |
+| --- | --- |
+| `/` | the home page with the scroll film and 3D chapters |
+| `/schools/<slug>` | one page per school, e.g. `/schools/law` |
+| `/programmes/<slug>` | one page per programme, e.g. `/programmes/b-arch` |
+| anything else | not-found page, served with status 404 |
+
+Every page is written to its own HTML file at build time (`scripts/prerender.mjs`) with its own title,
+description and structured data, and listed in `sitemap.xml`. Programme and school facts live in
+`src/features/programmes/data/details.js`; each entry names the page of the official university site it
+came from. Where that page gives two different fees or intakes, both are recorded in the entry's notes.
 
 ## Project layout
 
@@ -69,11 +73,12 @@ The sheet can be downloaded as an Excel file (.xlsx) at any time.
 api/enquiry.js            serverless endpoint for the form (Vercel)
 server/enquiry.js         validation, bot checks, rate limit, forwarding (unit-tested)
 integrations/google-sheets/Code.gs   Apps Script: sheet row + emails
-src/app                   App shell and context provider
+src/app                   App shell, context provider, router and page list
 src/features/<feature>/   sections, 3D scenes (three/), components
 src/components            layout (nav, footer, chapter rail), UI, LazyCanvas, LazyVideo
 src/constants             all site content (campusData.js, programsData.js, navigation.js)
 src/three/shared          HDRIs, PBR texture loader, post-processing
+src/motion                scroll entrances for text, photos and figures (styles in src/styles/motion.css)
 public/                   images, video, 3D models, textures, headers
 scripts/                  prerender, local production server, site audit
 tests/e2e                 Playwright browser tests

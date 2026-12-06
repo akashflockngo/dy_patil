@@ -6,7 +6,7 @@ export default function NewsSection() {
   return (
     <section id="news" className="section">
       <div className="wrap">
-        <SectionHead align="left" title="News and events" />
+        <SectionHead align="left" title="News and events" text="Recent awards, programmes and festivals at the university." />
 
         <div className="news-layout">
           <article className="news-lead">

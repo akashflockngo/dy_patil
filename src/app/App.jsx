@@ -8,6 +8,7 @@ import { usePath } from './router.js';
 import { loadDetailPages, loadedDetailPages, matchRoute } from './routes.js';
 import { HOME_HEAD, applyHead } from './headMeta.js';
 import { warmUpScenes } from '../three/warmup.js';
+import { useReveal } from '../motion/reveal.js';
 import HeroSection from '../features/hero/sections/HeroSection.jsx';
 import WelcomeSection from '../features/welcome/sections/WelcomeSection.jsx';
 import CampusTourSection from '../features/campus-tour/sections/CampusTourSection.jsx';
@@ -16,6 +17,7 @@ import LabsSection from '../features/infrastructure/sections/LabsSection.jsx';
 import LibrarySection from '../features/library/sections/LibrarySection.jsx';
 import StadiumSection from '../features/sports/sections/StadiumSection.jsx';
 import LifeSection from '../features/campus-life/sections/LifeSection.jsx';
+import HospitalSection from '../features/hospital/sections/HospitalSection.jsx';
 import PlacementsSection from '../features/placements/sections/PlacementsSection.jsx';
 import VoicesSection from '../features/community/sections/VoicesSection.jsx';
 import LeadershipSection from '../features/community/sections/LeadershipSection.jsx';
@@ -71,6 +73,9 @@ function AppShell() {
   const homeBuilt = useRef(false);
   if (isHome) homeBuilt.current = true;
   const homeMounted = homeBuilt.current;
+  const homeMain = useRef(null);
+  // home content rises into view as it is scrolled to; whatever starts on screen is still under the loading screen
+  useReveal(homeMain, { active: homeMounted });
 
   useEffect(() => {
     initLenis();
@@ -108,7 +113,7 @@ function AppShell() {
         <div className="home-view" hidden={!isHome}>
           <Preloader />
           <ChapterRail />
-          <main id="main-content">
+          <main id="main-content" ref={homeMain}>
             <HeroSection />
             <WelcomeSection />
             <CampusTourSection />
@@ -117,6 +122,7 @@ function AppShell() {
             <LibrarySection />
             <StadiumSection />
             <LifeSection />
+            <HospitalSection />
             <PlacementsSection />
             <VoicesSection />
             <LeadershipSection />

@@ -1,3 +1,18 @@
+/* Georgia scaled to the width of Source Serif 4, shown until the web font arrives: titles then wrap the same
+   way before and after it loads, instead of jumping from three lines to two. */
+@font-face {
+  font-family: 'Source Serif fallback';
+  src: local('Georgia');
+  font-weight: 300 500;
+  size-adjust: 80%;
+}
+@font-face {
+  font-family: 'Source Serif fallback';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  font-weight: 600 800;
+  size-adjust: 80%;
+}
+
 /* =========================================================
    D Y Patil University Pune — Design Tokens
    Brand: crimson #A22D35 · navy #252C3E · paper #FFFDF9
@@ -18,7 +33,7 @@
   --muted-l: #a3a9ba;
   --line: rgba(37, 44, 62, 0.12);
   --line-l: rgba(255, 255, 255, 0.14);
-  --display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --display: 'Source Serif 4', 'Source Serif fallback', Georgia, 'Times New Roman', serif;
   --sans: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --r: 6px;

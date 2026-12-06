@@ -1,11 +1,12 @@
 import { STATS, COUNCILS } from '../../../constants/campusData.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 export default function WelcomeSection() {
   return (
     <section className="section welcome" id="about">
       <div className="wrap">
         <div className="welcome-grid">
-          <h2 className="display">A residential university between Pune and Mumbai</h2>
+          <Heading className="display">A residential university between Pune and Mumbai</Heading>
           <div className="welcome-body">
             <p className="lede">
               D Y Patil University, Pune | Ambi is a self-financed private university, established under Maharashtra Act No. VI of 2019, on an 80-acre campus at Talegaon

@@ -49,6 +49,7 @@ export const STOP_VIEWS = [
   { pos: [4, 28, 52], look: [-34, 2, -2] },
   { pos: [-2, 14, 48], look: [30, 6, 2] },
   { pos: [8, 30, 6], look: [48, 8, -40] },
+  { pos: [64, 24, 14], look: [106, 6, -30] },
   { pos: [-2, 44, -6], look: [-46, 0, -62] }
 ];
 
@@ -57,7 +58,8 @@ const PINS = [
   { label: 'Academic blocks', pos: [-32, 8, 2], stop: 1 },
   { label: 'Crimson building', pos: [30, 11.5, 4], stop: 2 },
   { label: 'Hostels', pos: [46, 15, -36], stop: 3 },
-  { label: 'Stadium', pos: [-44, 22, -60], stop: 4 }
+  { label: 'Hospital', pos: [90, 15, -30], stop: 4 },
+  { label: 'Stadium', pos: [-44, 22, -60], stop: 5 }
 ];
 
 const BUILDINGS = [
@@ -74,14 +76,21 @@ const BUILDINGS = [
   { x: 48, z: -46, w: 9, d: 9, f: 10, t: 'hostel' },
   { x: 60, z: -44, w: 8, d: 16, f: 6, t: 'crimson' },
   { x: 22, z: -54, w: 16, d: 9, f: 2, t: 'sand' },
-  { x: -44, z: -34, w: 14, d: 5, f: 3, t: 'crimson' }
+  { x: -44, z: -34, w: 14, d: 5, f: 3, t: 'crimson' },
+  { x: 90, z: -30, w: 24, d: 14, f: 10, t: 'hospital' },
+  { x: 90, z: -43, w: 30, d: 12, f: 3, t: 'hospital' }
 ];
+
+// the stadium (stands and floodlight towers reach 30.5 from its centre): nothing is planted or driven inside it
+const STADIUM = { x: -44, z: -60, r: 32 };
+const inStadium = (x, z) => Math.hypot(x - STADIUM.x, z - STADIUM.z) < STADIUM.r;
 
 const TILE_SPECS = {
   sand: { wall: '#d6bf99', band: '#c2a67c', frame: '#ece2d0', g1: '#25313b', g2: '#7d93a3', w: 0.58, h: 0.52, m: 2 },
   admin: { wall: '#e3d6bf', band: '#a22d35', frame: '#f4eee4', g1: '#202a33', g2: '#8aa0b0', w: 0.7, h: 0.6, m: 3 },
   crimson: { wall: '#a3323a', band: '#86252d', frame: '#f2ece2', g1: '#1d242c', g2: '#71889a', w: 0.5, h: 0.55, m: 1 },
   hostel: { wall: '#e6dac6', band: '#b23a42', frame: '#f6f1e8', g1: '#26303a', g2: '#8396a4', w: 0.62, h: 0.5, m: 1 },
+  hospital: { wall: '#a39e95', band: '#d0702c', frame: '#eeece7', g1: '#1f2a33', g2: '#8ea6b5', w: 0.66, h: 0.5, m: 2 },
   glass: { wall: '#3d4b57', band: '#2b353e', frame: '#5f6e7a', g1: '#1b2329', g2: '#9fb4c3', w: 0.94, h: 0.86, m: 3 }
 };
 
@@ -224,6 +233,7 @@ function useSitePlan() {
       rect(-58, -22, -8, 22, '#b9a387', 4);
       rect(16, -10, 44, 30, '#b36e57', 4);
       rect(26, -58, 70, -18, '#b9a387', 4);
+      rect(76, -50, 106, -11, '#b9a387', 4);
 
       lawn(-17, -11, 17, 21);
       lawn(-30, 30, -6, 62);
@@ -246,7 +256,8 @@ function useSitePlan() {
         x.stroke();
       };
       road([[0, 140], [0, 26]], 5);
-      road([[-62, 26], [66, 26], [66, -72], [-12, -72], [-62, -40], [-62, 26]], 3.6);
+      road(LOOP, 3.6);
+      road([[90, -8], [90, -22]], 3);
       road([[0, -16], [0, -72]], 3);
       road([[66, -8], [130, -8]], 3.2);
 
@@ -378,7 +389,11 @@ function Trees() {
   const items = useMemo(() => {
     const r = rng(7);
     const out = [];
-    const add = (x, z, s, palm = false) => out.push({ x, z, s, palm, c: r() });
+    const add = (x, z, s, palm = false) => {
+      const c = r();
+      if (inStadium(x, z) || (x > 74 && x < 108 && z > -52 && z < -10)) return;
+      out.push({ x, z, s, palm, c });
+    };
     for (let z = 32; z < 138; z += 6) {
       add(-4.5, z, 0.85, true);
       add(4.5, z + 3, 0.85, true);
@@ -411,7 +426,9 @@ function Trees() {
       [-10, -14],
       [10, -14],
       [10, 24],
-      [-10, 24]
+      [-10, 24],
+      [80, -6],
+      [100, -6]
     ].forEach(([x, z]) => add(x, z, 1.3));
     return out;
   }, []);
@@ -622,12 +639,17 @@ function MiniGate() {
   );
 }
 
+// The ring road the cars follow (and the site plan draws). It passes east of the stadium and the small
+// block at (2, -36), then runs west along z = -24, north of the stands and clear of the floodlight towers.
 const LOOP = [
   [-62, 26],
   [66, 26],
   [66, -72],
-  [-12, -72],
-  [-62, -40],
+  [-8, -72],
+  [-8, -40],
+  [-18, -40],
+  [-18, -24],
+  [-62, -24],
   [-62, 26]
 ];
 
@@ -747,6 +769,26 @@ function Life() {
   );
 }
 
+/** A lit red cross on the hospital's roof, so the building reads as a hospital from the air. */
+function HospitalSign() {
+  return (
+    <group position={[90, 10.25, -23.6]}>
+      <mesh castShadow position-y={2.1}>
+        <boxGeometry args={[4.2, 4.2, 0.3]} />
+        <meshStandardMaterial color="#f4f2ee" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 2.1, 0.2]}>
+        <boxGeometry args={[3.2, 1, 0.12]} />
+        <meshStandardMaterial color="#c8202b" emissive="#c8202b" emissiveIntensity={0.6} />
+      </mesh>
+      <mesh position={[0, 2.1, 0.2]}>
+        <boxGeometry args={[1, 3.2, 0.12]} />
+        <meshStandardMaterial color="#c8202b" emissive="#c8202b" emissiveIntensity={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
 function Director({ sectionRef, onStop }) {
   const { camera } = useThree();
   const st = useRef({ p: 0, last: -1 });
@@ -823,6 +865,7 @@ export default function CampusScene({ sectionRef, active, onStop, onPick }) {
         <Building key={i} {...b} baseTile={tileSet[b.t]} />
       ))}
       <Stadium />
+      <HospitalSign />
       <Tents />
       <MiniGate />
       <Life />

@@ -64,6 +64,8 @@ export function Preloader() {
 
   useEffect(() => {
     if (done) {
+      // starts the opening screen's entrance (styles/motion.css) as the loading screen lifts
+      document.documentElement.dataset.loaded = '';
       document.body.style.overflow = '';
       startScroll();
       // arrived with a section in the address (/#schools, or from a link on another page): go there now

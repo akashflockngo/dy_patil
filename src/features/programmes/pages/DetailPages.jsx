@@ -3,9 +3,11 @@ import { Link } from '../../../components/common/Link.jsx';
 import { LEVEL_LABEL, SCHOOLS, schoolById, schoolPath } from '../../../constants/programsData.js';
 import { applyHead } from '../../../app/headMeta.js';
 import { hasNavigated } from '../../../app/router.js';
+import { revealIn } from '../../../motion/reveal.js';
 import { PROGRAMME_DETAILS, SCHOOL_DETAILS } from '../data/details.js';
 import ProgrammePage from './ProgrammePage.jsx';
 import SchoolPage from './SchoolPage.jsx';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 const BRAND = 'D Y Patil University, Pune';
 
@@ -86,9 +88,9 @@ function NotFoundPage() {
   return (
     <main id="page-content" className="pg pg-404">
       <div className="wrap">
-        <h1 id="page-title" className="display" tabIndex={-1}>
+        <Heading as="h1" id="page-title" className="display" tabIndex={-1}>
           We could not find that page
-        </h1>
+        </Heading>
         <p className="lede">The link may be old or mistyped. The home page and the seven schools are good places to start.</p>
         <ul className="pg-links">
           <li>
@@ -112,6 +114,10 @@ export function DetailPage({ route }) {
     if (hasNavigated()) document.getElementById('page-title')?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the path identifies the page
   }, [route.path]);
+
+  // sections rise into view as they are scrolled to; the first screen plays its entrance only after an
+  // in-app page change (on a direct visit it has already been painted, and hiding it again would flash)
+  useEffect(() => revealIn(document.getElementById('page-content'), { animateVisible: hasNavigated() }), []);
 
   if (route.name === 'programme') return <ProgrammePage program={route.program} />;
   if (route.name === 'school') return <SchoolPage school={route.school} />;

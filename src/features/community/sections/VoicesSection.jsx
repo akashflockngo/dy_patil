@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { SectionHead } from '../../../components/ui/index.js';
 import { SPEAKERS, TESTIMONIALS } from '../../../constants/campusData.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 export default function VoicesSection() {
   const [active, setActive] = useState(0);
-  const current = TESTIMONIALS[active];
 
   return (
     <section className="section" aria-label="Alumni testimonials and corporate speakers">
@@ -53,13 +53,10 @@ export default function VoicesSection() {
             </div>
           </div>
 
-          <div className="voice-photo">
-            <img src={current.img} alt={`${current.name}, ${current.school}`} loading="lazy" />
-          </div>
         </div>
 
         <div className="speakers-head">
-          <h3 className="display small">Guest speakers from industry</h3>
+          <Heading as="h3" className="display small">Guest speakers from industry</Heading>
         </div>
 
         <div className="speakers">

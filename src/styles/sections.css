@@ -144,7 +144,9 @@
 @keyframes marq { to { transform: translateX(-50%); } }
 
 /* testimonials */
-.voices-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+/* one column: the published alumni portraits are passport-sized (100–200 px), so they are shown small beside
+   the quote, where they stay sharp, instead of as a large photograph */
+.voices-grid { max-width: 860px; }
 /* all quotes share one grid cell, so the card is as tall as the longest quote and nothing spills over the photos below */
 .quote-card { display: grid; }
 .quote { grid-area: 1 / 1; opacity: 0; transform: translateY(20px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); pointer-events: none; }
@@ -159,8 +161,6 @@
 .voice-thumbs button { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; opacity: 0.45; transition: 0.4s; border: 2px solid transparent; }
 .voice-thumbs button.on { opacity: 1; border-color: var(--crimson); }
 .voice-thumbs img { width: 100%; height: 100%; object-fit: cover; }
-.voice-photo { border-radius: 24px; overflow: hidden; aspect-ratio: 4/5; position: relative; background: var(--ivory); }
-.voice-photo img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s var(--ease); }
 .speakers-head { margin-top: clamp(3.5rem, 7vw, 5.5rem); margin-bottom: 1.5rem; }
 .speakers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
 .speaker { border-radius: var(--r); overflow: hidden; position: relative; aspect-ratio: 3/4; background: var(--navy); }
@@ -364,7 +364,6 @@
 
 /* voices */
 .quote blockquote::before { font-size: 3.5rem; color: var(--navy); opacity: 0.25; }
-.voice-photo { border-radius: 4px; }
 .speaker { border-radius: 4px; }
 .speaker figcaption { font-weight: 600; }
 
@@ -449,3 +448,56 @@
 .chapter-rail button:hover .lbl,
 .chapter-rail button:focus-visible .lbl,
 .chapter-rail:hover button .lbl { opacity: 1; transform: none; }
+
+/* hospital on the campus */
+.hosp-intro { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+.hosp-intro .lede + .lede { margin-top: 1rem; }
+.hosp-intro .display { margin-bottom: 1.2rem; }
+.hosp-building { border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; }
+.hosp-building img { width: 100%; height: 100%; object-fit: cover; }
+.hosp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(2.5rem, 6vw, 4.5rem); border-top: 2px solid var(--navy); }
+.hosp-facts > div { padding: 1.2rem 1.4rem 0.4rem 0; }
+.hosp-facts > div + div { padding-left: 1.4rem; border-left: 1px solid var(--line); }
+.hosp-facts dt { font-family: var(--display); font-size: 1.2rem; font-weight: 600; margin-bottom: 0.35rem; }
+.hosp-facts dd { color: var(--muted); font-size: 0.95rem; }
+.hosp .list-title { margin-top: clamp(2.5rem, 6vw, 4rem); }
+.hosp-specs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem 2rem; }
+.hosp-specs h4 { font-family: var(--display); font-size: 1.1rem; font-weight: 600; padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.hosp-specs ul { list-style: none; }
+.hosp-specs li { color: var(--muted); font-size: 0.95rem; padding: 0.2rem 0; }
+.hosp-diag { margin-top: 2rem; max-width: 820px; color: var(--muted); }
+.hosp-diag strong { color: var(--ink); }
+.hosp-photos { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.hosp-photos figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 1rem 0.8rem; background: linear-gradient(0deg, rgba(14, 16, 24, 0.85), transparent); color: #fff; font-size: 0.88rem; font-weight: 600; }
+.hosp-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.2rem; margin-top: clamp(2rem, 5vw, 3rem); }
+@media (max-width: 1100px) {
+  .hosp-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .hosp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hosp-facts > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  /* the hospital's photographs are 550 px wide: keep every tile near that size so none is blown up or cut to a strip */
+  .photo-row.hosp-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; }
+  .photo-row.hosp-photos figure, .photo-row.hosp-photos figure:first-child { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; }
+}
+@media (max-width: 640px) {
+  .hosp-intro { grid-template-columns: 1fr; }
+  .hosp-building { max-width: 520px; }
+  .photo-row.hosp-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-row.hosp-photos figure:first-child { grid-column: span 2; }
+}
+/* tablets: the news photograph sits beside its story instead of stretching across the page */
+@media (min-width: 561px) and (max-width: 860px) {
+  .news-lead { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+  .news-lead img { margin-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .hosp-specs, .hosp-facts { grid-template-columns: 1fr; }
+  .hosp-facts > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* tablets held sideways and small laptops: the camera centres each building, so the tour card keeps to the
+   right edge and is narrower, leaving the building and its label in view */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .campus .tour-panel { right: 1.5rem; width: min(360px, 38vw); }
+}

@@ -1,12 +1,13 @@
 import { FAQ } from '../../../constants/campusData.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 export default function FaqSection() {
   return (
     <section id="faq" className="section faq" aria-labelledby="faq-title">
       <div className="wrap faq-grid">
-        <h2 id="faq-title" className="display small">
+        <Heading id="faq-title" className="display small">
           Common questions
-        </h2>
+        </Heading>
         <div className="faq-list">
           {FAQ.map((item) => (
             <details key={item.q} className="faq-item">

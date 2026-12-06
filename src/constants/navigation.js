@@ -4,6 +4,7 @@ export const NAV_LINKS = [
   { href: '#library', label: 'Library' },
   { href: '#sports', label: 'Sports' },
   { href: '#life', label: 'Life' },
+  { href: '#hospital', label: 'Hospital' },
   { href: '#placements', label: 'Placements' },
   { href: '#contact', label: 'Contact' }
 ];
@@ -26,6 +27,7 @@ export const EXPLORE_LINKS = [
   { href: '#top', label: 'Replay the story' },
   { href: '#schools', label: 'Schools & Programmes' },
   { href: '#life', label: 'Campus Life & Hostels' },
+  { href: '#hospital', label: 'Hospital on campus' },
   { href: '#placements', label: 'Training & Placements' },
   { href: '#news', label: 'News & Events' },
   { href: '#apply', label: 'Admissions 2026-27' },

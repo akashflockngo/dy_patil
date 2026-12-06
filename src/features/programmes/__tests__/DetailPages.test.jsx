@@ -2,7 +2,10 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import App from '../../../app/App.jsx';
 import { navigate } from '../../../app/router.js';
 import { routeMeta } from '../pages/DetailPages.jsx';
-import { matchRoute } from '../../../app/routes.js';
+import { matchRoute, loadDetailPages } from '../../../app/routes.js';
+
+// compile the on-demand page code once up front, so no test pays that one-off cost inside its wait
+beforeAll(() => loadDetailPages(), 30000);
 
 afterEach(() => {
   act(() => {

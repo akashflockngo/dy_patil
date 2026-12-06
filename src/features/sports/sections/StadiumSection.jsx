@@ -5,6 +5,7 @@ import { SectionHead } from '../../../components/ui/index.js';
 import { SPORTS } from '../../../constants/campusData.js';
 import { useSectionProgress } from '../../../hooks/useScrollProgress.js';
 import { band, smooth } from '../../../utils/math.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 const StadiumScene = lazy(() => import('../three/StadiumScene.jsx'));
 
@@ -56,7 +57,7 @@ export default function StadiumSection() {
       <section className="video-band" aria-label="Sports at DYPU">
         <LazyVideo src={SPORTS.video} poster={SPORTS.poster} />
         <div className="video-band-copy">
-          <h2 className="display">Sport on campus</h2>
+          <Heading className="display">Sport on campus</Heading>
         </div>
       </section>
 

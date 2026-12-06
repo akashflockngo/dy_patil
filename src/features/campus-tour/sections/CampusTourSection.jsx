@@ -5,7 +5,7 @@ import { scrollToTarget } from '../../../hooks/useScrollProgress.js';
 
 const CampusScene = lazy(() => import('../three/CampusScene.jsx'));
 
-const SHORT = ['Overview', 'Academics', 'Crimson block', 'Hostels', 'Stadium'];
+const SHORT = ['Overview', 'Academics', 'Crimson block', 'Hostels', 'Hospital', 'Stadium'];
 
 export default function CampusTourSection() {
   const section = useRef(null);
@@ -22,7 +22,7 @@ export default function CampusTourSection() {
   }, []);
 
   return (
-    <section id="campus" ref={section} className="pin campus" style={{ height: '620vh' }} aria-label="Aerial tour of the campus">
+    <section id="campus" ref={section} className="pin campus" style={{ height: '740vh' }} aria-label="Aerial tour of the campus">
       <div className="stage">
         <LazyCanvas camera={{ fov: 34, position: [78, 70, 128], far: 2000 }} fallbackImage="/media/campus/aerial.jpg">
           <CampusScene sectionRef={section} active={stop} onStop={onStop} onPick={goTo} />

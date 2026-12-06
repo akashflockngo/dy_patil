@@ -13,7 +13,8 @@ test.describe('detail pages', () => {
     const html = await res.text();
     expect(html).toContain('<title>B.Arch | School of Architecture | D Y Patil University, Pune</title>');
     expect(html).toContain('"@type":"Course"');
-    expect(html).toMatch(/<h1[^>]*>B\.Arch<\/h1>/);
+    // the title is in the served HTML itself (split into word boxes for its entrance, named by aria-label)
+    expect(html).toMatch(/<h1[^>]*aria-label="B\.Arch"[^>]*>.*B\.Arch.*<\/h1>/);
 
     await page.goto('/programmes/b-arch');
     await expect(page.getByRole('heading', { level: 1, name: 'B.Arch' })).toBeVisible();
@@ -36,7 +37,9 @@ test.describe('detail pages', () => {
     await expect(page.locator('.preloader.done')).toHaveCount(1, { timeout: 90_000 });
     const link = page.locator('a.prog-item[href="/programmes/mba"]');
     await link.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(400);
+    // let the list finish rising into view first: a click on a moving link may scroll the page to reach it
+    await page.waitForFunction(() => !document.querySelector('a.prog-item[href="/programmes/mba"]').closest('[data-rv]'));
+    await page.waitForTimeout(200);
     const before = await page.evaluate(() => Math.round(scrollY));
 
     await link.click();

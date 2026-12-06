@@ -31,21 +31,34 @@ function PrecompileScene({ onDone }) {
       }
     });
     const previous = gl.getRenderTarget();
-    let pending;
+    let materials = new Set();
     try {
       gl.setRenderTarget(target);
-      pending = gl.compileAsync(scene, camera); // the synchronous part queues every program here
+      materials = gl.compile(scene, camera); // queues every program on the background compile threads
     } catch {
-      pending = Promise.resolve();
+      /* nothing to wait for */
     } finally {
       gl.setRenderTarget(previous);
       hidden.forEach((o) => (o.visible = false));
     }
-    // never let a stuck driver keep the chapter on its photo forever
-    const timeout = new Promise((resolve) => setTimeout(resolve, 8000));
-    Promise.race([pending, timeout]).then(finish, finish);
+    // Wait until every program reports ready. This is three's compileAsync, done here so that it stops when
+    // the scene is removed: three's own loop keeps polling after unmount and throws on a disposed material.
+    const started = performance.now();
+    let timer = 0;
+    const check = () => {
+      if (cancelled) return;
+      materials.forEach((m) => {
+        const program = gl.properties.get(m).currentProgram;
+        if (!program || program.isReady()) materials.delete(m); // disposed meanwhile, or compiled
+      });
+      // never let a stuck driver keep the chapter on its photo forever
+      if (materials.size === 0 || performance.now() - started > 8000) finish();
+      else timer = setTimeout(check, 10);
+    };
+    check();
     return () => {
       cancelled = true;
+      clearTimeout(timer);
       target.dispose();
     };
   }, [gl, scene, camera, onDone]);

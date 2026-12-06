@@ -1,0 +1,57 @@
+/* ---------- motion ----------
+   Entrances for regular content, driven by motion/reveal.js. The hidden states only apply once that script
+   has added html.motion and marked an element with data-rv, so the page reads complete without it. */
+
+:root {
+  --rv-ease: cubic-bezier(0.16, 1, 0.3, 1);      /* long, soft landing */
+  --rv-shutter: cubic-bezier(0.77, 0, 0.18, 1);  /* even open, like a camera shutter */
+}
+
+/* headings: each word is a clipping box and rises from below its own line */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.w > span { display: inline-block; }
+
+html.motion [data-rv='words'] .w > span {
+  transition: transform 1.1s var(--rv-ease) calc(var(--rv-delay, 0ms) + var(--i, 0) * 45ms);
+}
+html.motion [data-rv='words']:not([data-rv-in]) .w > span { transform: translate3d(0, 110%, 0); }
+
+/* text, lists, figures and blocks: fade and rise */
+html.motion [data-rv='up'] {
+  transition:
+    opacity 0.9s var(--rv-ease) var(--rv-delay, 0ms),
+    transform 1.1s var(--rv-ease) var(--rv-delay, 0ms);
+}
+html.motion [data-rv='up']:not([data-rv-in]) { opacity: 0; transform: translate3d(0, 28px, 0); }
+
+/* photographs: the frame opens upwards; a framed photo also settles from a slight zoom */
+html.motion [data-rv='media'] {
+  transition:
+    clip-path 1.25s var(--rv-shutter) var(--rv-delay, 0ms),
+    transform 1.6s var(--rv-ease) var(--rv-delay, 0ms);
+}
+html.motion [data-rv='media']:not([data-rv-in]) { clip-path: inset(100% 0 0 0); }
+html.motion [data-rv='media'][data-rv-in] { clip-path: inset(0 0 0 0); }
+html.motion [data-rv='media'][data-rv-zoom]:not([data-rv-in]) { transform: scale(1.14); }
+
+/* the opening screen: as the loading screen lifts, the hero title rises word by word and the rest follows.
+   Before that the hero is left fully painted under the loading screen. */
+html.motion[data-loaded] .hero-copy .w > span { animation: rv-word 1.2s var(--rv-ease) both; animation-delay: calc(0.45s + var(--i) * 70ms); }
+html.motion[data-loaded] .hero-copy .hero-name { animation: rv-up 1s var(--rv-ease) 0.35s both; }
+html.motion[data-loaded] .hero-copy .lede { animation: rv-up 1.1s var(--rv-ease) 0.95s both; }
+html.motion[data-loaded] .hero-copy .actions { animation: rv-up 1.1s var(--rv-ease) 1.1s both; }
+html.motion[data-loaded] .scroll-hint { animation: rv-fade 1s ease 1.6s both; }
+
+@keyframes rv-word { from { transform: translate3d(0, 110%, 0); } }
+@keyframes rv-up { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes rv-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.motion [data-rv], html.motion [data-rv] .w > span,
+  html.motion[data-loaded] .hero-copy *, html.motion[data-loaded] .scroll-hint {
+    opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; transition: none !important;
+  }
+}
+@media print {
+  html.motion [data-rv], html.motion [data-rv] .w > span { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}

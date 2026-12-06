@@ -5,6 +5,7 @@ import { scrollToTarget, useSectionProgress } from '../../../hooks/useScrollProg
 import { setWarmupHold } from '../../../three/canvasEvents.js';
 import { FILM_FROM_GATE, GATE_SCREENS, HERO_HEIGHT_VH, filmFraction, heroPhases } from '../heroTimeline.js';
 import { FrameFilm, createScrubber } from '../frameFilm.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 // The opening shots of the campus film as frame packs (scripts/build-hero-film.mjs). The full film
 // is kept in assets-source/ and is not deployed.
@@ -126,7 +127,7 @@ export default function HeroSection() {
 
         <div ref={a} className="hero-copy">
           <p className="hero-name">D Y Patil University, Pune | Ambi</p>
-          <h1 className="display xl">Crafting futures, nurturing excellence.</h1>
+          <Heading as="h1" className="display xl">Crafting futures, nurturing excellence.</Heading>
           <p className="lede light">
             A residential university at Ambi, Talegaon Dabhade, with seven schools: Architecture, Design,
             Engineering &amp; Technology, Hospitality, Law, Management and Pharmacy.
@@ -158,7 +159,7 @@ export default function HeroSection() {
 
         <div ref={c} className="hero-end">
           <h2 className="display xl">An 80-acre campus at Ambi</h2>
-          <p className="lede light">Classrooms, labs, hostels, a library and a multi-sports stadium on one site.</p>
+          <p className="lede light">Classrooms, labs, hostels, a library, a multi-sports stadium and a hospital on one site.</p>
         </div>
 
         <div ref={hint} className="scroll-hint">

@@ -3,9 +3,14 @@ import { CONTACT } from '../../constants/campusData.js';
 import { EXPLORE_LINKS, GROUP_CAMPUSES } from '../../constants/navigation.js';
 import { SCHOOLS, schoolPath } from '../../constants/programsData.js';
 import { goToSection, navigate, sectionHref } from '../../app/router.js';
+import { useRef } from 'react';
 import { Link } from '../common/Link.jsx';
+import { useReveal } from '../../motion/reveal.js';
 
 export function Footer({ isHome = true }) {
+  const ref = useRef(null);
+  useReveal(ref, { animateVisible: false });
+
   const handleAnchor = (e, href) => {
     e.preventDefault();
     if (href === '#top' && !isHome) navigate('/');
@@ -13,7 +18,7 @@ export function Footer({ isHome = true }) {
   };
 
   return (
-    <footer id="contact" className="footer">
+    <footer id="contact" className="footer" ref={ref}>
       <div className="wrap">
         <div className="foot-grid">
           <div>

@@ -1,12 +1,13 @@
 import { ADMISSIONS_STEPS } from '../../../constants/campusData.js';
 import EnquiryForm from '../components/EnquiryForm.jsx';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 export default function ApplySection() {
   return (
     <section id="apply" className="section apply">
       <div className="wrap apply-grid">
         <div>
-          <h2 className="display">Admissions 2026–27</h2>
+          <Heading className="display">Admissions 2026–27</Heading>
           <p className="lede light">
             Share a few details and our admissions team will call you back with eligibility, fee structure and
             scholarship information.

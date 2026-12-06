@@ -4,6 +4,7 @@ import LazyCanvas from '../../../components/common/LazyCanvas.jsx';
 import { LIBRARY } from '../../../constants/campusData.js';
 import { band } from '../../../utils/math.js';
 import { useSectionProgress } from '../../../hooks/useScrollProgress.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 const LibraryScene = lazy(() => import('../three/LibraryScene.jsx'));
 
@@ -73,7 +74,7 @@ export default function LibrarySection() {
       <section className="section dark lib-photos">
         <div className="wrap">
           <div className="lib-photos-head">
-            <h2 className="display">Photographs of the library</h2>
+            <Heading className="display">Photographs of the library</Heading>
             <p className="lede">
               The reading rooms, stacks and digital library on campus. Issue and return are automated, and students
               receive SMS reminders before books are due.

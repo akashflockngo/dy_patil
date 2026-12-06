@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import LazyVideo from '../../../components/common/LazyVideo.jsx';
 import { HOSTEL } from '../../../constants/campusData.js';
+import { Heading } from '../../../components/ui/Heading.jsx';
 
 export default function LifeSection() {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -13,7 +14,7 @@ export default function LifeSection() {
       <section className="video-band" aria-label="Residential campus aerial film">
         <LazyVideo src={HOSTEL.video} poster={HOSTEL.poster} />
         <div className="wrap">
-          <h2 className="display">Aerial film of the residential campus</h2>
+          <Heading className="display">Aerial film of the residential campus</Heading>
         </div>
       </section>
 
@@ -47,7 +48,7 @@ export default function LifeSection() {
             </div>
 
             <div>
-              <h2 className="display">Hostels and campus life</h2>
+              <Heading className="display">Hostels and campus life</Heading>
               <p className="lede" style={{ marginTop: '1rem' }}>
                 Hostel rooms are furnished and look out over the hills around Ambi. Places are allotted through the
                 online hostel enquiry form, and some seats are reserved for reserved-category and international

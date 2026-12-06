@@ -68,6 +68,13 @@ export const CAMPUS_STOPS = [
     photos: [`${M}/hostel/h1.jpg`, `${M}/hostel/h14.jpg`, `${M}/hostel/h3.jpg`]
   },
   {
+    id: 'hospital',
+    kicker: 'Health care on campus',
+    title: 'Pushpalata D Y Patil Hospital',
+    text: 'A NABH-accredited multispeciality hospital on the same campus, with an emergency and trauma centre open 24 hours.',
+    photos: [`${M}/hospital/building.jpg`, `${M}/hospital/ct-scanner.jpg`, `${M}/hospital/ward.jpg`]
+  },
+  {
     id: 'stadium',
     kicker: 'D Y Patil Sports Academy',
     title: 'The floodlit stadium',
@@ -81,7 +88,7 @@ export const LABS = [
   { img: `${M}/infra/infra6.jpg`, title: 'Welding & Fabrication', text: 'Arc and gas welding practice for mechanical engineering students.' },
   { img: `${M}/infra/infra2.jpg`, title: 'Fluid Mechanics Lab', text: 'Test rigs for flow, pressure and pump experiments.' },
   { img: `${M}/infra/infra5.jpg`, title: 'Workshops', text: 'Spacious bays for group projects and prototypes.' },
-  { title: 'Group Projects', text: 'Student teams design and build working prototypes.' },
+  { img: `${M}/infra/projects.jpg`, title: 'Group Projects', text: 'Student teams design and build working prototypes.' },
   { img: `${M}/infra/infra4.jpg`, title: 'Dining Hall', text: 'The main dining hall used by hostel residents.' },
   { img: `${M}/infra/infra3.jpg`, title: 'Fitness Centre', text: 'Gymnasium open to students at set times.' }
 ];
@@ -142,10 +149,47 @@ export const HOSTEL = {
   // facts from the university's accommodation page
   amenities: [
     { title: 'Mess and Legends Café', text: 'Breakfast 7:00–8:45 AM, lunch 12:30–2:30 PM, dinner 7:30–9:00 PM. Extras are paid for at Legends Café.' },
-    { title: 'Health care', text: 'Health services on campus around the clock, with doctors for male and female students. Local guardians are informed in an emergency.' },
+    { title: 'Health care', text: 'Health services on campus around the clock, with doctors for male and female students, and the Pushpalata D Y Patil Hospital on the same campus. Local guardians are informed in an emergency.' },
     { title: 'Wi-Fi and power backup', text: 'Hostels have Wi-Fi and uninterrupted electricity for study.' },
     { title: 'Security', text: 'Guards are posted at the main hostel gate at all times.' }
   ]
+};
+
+// Pushpalata D Y Patil Hospital, on the same campus (address Sr. No. 124 & 126, A/P Ambi, D Y Patil Campus).
+// Everything here is as stated on the hospital's own pages, checked 6 December 2026:
+// pdypatilhospital.com (home, /about-us/, /contact-us/, /departments/emergency-trauma-care/, /health-schemes/,
+// /education-research/ for NABH). The site's bed counts disagree between pages, so none is given here.
+// Photographs are from the hospital's own tour gallery.
+export const HOSPITAL = {
+  name: 'Pushpalata D Y Patil Hospital',
+  url: 'https://pdypatilhospital.com/',
+  phone: '020 3505 2111',
+  phoneTel: '+912035052111',
+  emergency: '020 3505 2100',
+  emergencyTel: '+912035052100',
+  facts: [
+    { title: 'Emergency and trauma', text: 'Open 24 hours, every day, with resuscitation units, intensive care and a trauma surgery team.' },
+    { title: 'Accreditation', text: 'NABH-accredited multispeciality tertiary care hospital.' },
+    { title: 'Government schemes', text: 'Treatment under Ayushman Bharat and the Mahatma Jyotiba Phule Jan Arogya Yojana.' },
+    { title: 'Outpatient hours', text: 'Monday to Saturday, 9:00 AM to 5:00 PM.' }
+  ],
+  specialities: [
+    { title: 'Heart, brain and kidneys', items: ['Cardiac sciences', 'Neurology', 'Neurosurgery', 'Nephrology and dialysis', 'Urology', 'Vascular surgery'] },
+    { title: 'Surgery and cancer care', items: ['General and laparoscopic surgery', 'Orthopaedics', 'Oncology', 'Organ transplant', 'Plastic and reconstructive surgery', 'Hepato-pancreato-biliary surgery'] },
+    { title: 'Women and children', items: ['Obstetrics and gynaecology', 'Fertility and reproductive medicine', 'Paediatrics', 'Neonatal and paediatric intensive care'] },
+    { title: 'Everyday medicine', items: ['Internal medicine', 'Gastroenterology', 'Pulmonology and sleep medicine', 'Diabetes and endocrinology', 'ENT, eye and dental care', 'Dermatology', 'Psychiatry and mental health'] },
+    { title: 'Recovery and sport', items: ['Physiotherapy and rehabilitation', 'Sports medicine', 'Dietetics and clinical nutrition', 'Speech, language and occupational therapy'] }
+  ],
+  diagnostics:
+    'MRI, CT, X-ray, ultrasound, mammography and bone densitometry; 2D echo, ECG, EEG, EMG, Holter and treadmill tests; pathology, microbiology and biochemistry laboratories; endoscopy; and blood and blood-component services.',
+  photos: [
+    { src: `${M}/hospital/ct-scanner.jpg`, alt: 'CT scanner in the radiology department' },
+    { src: `${M}/hospital/ward.jpg`, alt: 'A general ward' },
+    { src: `${M}/hospital/private-room.jpg`, alt: 'A private room overlooking the garden' },
+    { src: `${M}/hospital/ultrasound.jpg`, alt: 'Ultrasound examination room' },
+    { src: `${M}/hospital/ward-xray.jpg`, alt: 'Ward with a mobile X-ray unit' }
+  ],
+  building: { src: `${M}/hospital/building.jpg`, alt: 'The Pushpalata D Y Patil Hospital building at Ambi' }
 };
 
 // sections of the Corporate Relations & Career Services office, as named on the university website
@@ -285,6 +329,10 @@ export const ADMISSIONS_STEPS = [
 
 // Answers restate facts already shown elsewhere on this page (sourced from the university website).
 export const FAQ = [
+  {
+    q: 'Is there a hospital on campus?',
+    a: 'Yes. Pushpalata D Y Patil Hospital, a NABH-accredited multispeciality hospital, is on the D Y Patil campus at Ambi. Its emergency and trauma centre is open 24 hours: call 020 3505 2100. For appointments call 020 3505 2111.'
+  },
   {
     q: 'Which schools does D Y Patil University, Pune (Ambi) have?',
     a: 'Seven: Architecture; Design; Engineering & Technology; Hospitality & Tourism Studies; Law; Management; and Pharmacy. The programme list on this page covers UG, PG, diploma, lateral-entry and Ph.D programmes.'
