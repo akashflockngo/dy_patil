@@ -44,6 +44,11 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 /* when everything is ready the screen lifts away like a curtain, revealing the gate behind it */
 .preloader.done { transform: translateY(-100%); visibility: hidden; pointer-events: none; }
 .preloader.done .pl-inner { opacity: 0; transform: translateY(-24px); }
+/* a return visit (public/boot.js): no loading screen, and on a refresh nothing is painted until the
+   page is back at the visitor's place; if the app never starts, the page shows anyway after a moment */
+html.returning .preloader { display: none; }
+html.restoring body { visibility: hidden; animation: show-anyway 0s 2s forwards; }
+@keyframes show-anyway { to { visibility: visible; } }
 .pl-inner { transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
 .pl-inner { text-align: center; width: min(500px, 86vw); }
 .pl-crest { margin: 0 auto 1.6rem; color: #fff; animation: plIn 1.6s var(--ease) both; filter: drop-shadow(0 10px 30px rgba(162, 45, 53, 0.5)); }

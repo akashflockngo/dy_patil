@@ -35,7 +35,7 @@ export default function LibrarySection() {
         <div className="stage">
           <LazyCanvas
             camera={{ fov: 42, position: [0, 1.7, 6.4], near: 0.05, far: 80 }}
-            fallbackImage="/media/library/lib6.jpg"
+            fallbackImage="/media/posters/library.webp"
           >
             <LibraryScene sectionRef={section} />
           </LazyCanvas>

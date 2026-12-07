@@ -12,6 +12,11 @@ import { useSyncExternalStore } from 'react';
  *   reporting its first frame.
  * - The later chapters are fed by the background warm-up (three/warmup.js). A stage the device
  *   deliberately does not prepare ahead (Data Saver, 2G) is marked skipped and counts as complete.
+ *
+ * Return visits: once this browser has prepared every scene, its files are in the HTTP cache, and
+ * rebuilding the later chapters takes a second or two each with nothing to download. Making the
+ * visitor watch that on every refresh (9 s measured) buys nothing, so on later visits only the gate,
+ * the screen they actually see first, is waited for; the warm-up builds the rest in the background.
  */
 export const STAGES = [
   { id: 'top', label: 'Entrance gate', weight: 40 },
@@ -21,20 +26,44 @@ export const STAGES = [
   { id: 'convocation', label: 'Convocation hall', weight: 15 }
 ];
 
+const PREPARED_KEY = 'dypu:3d-prepared';
+
+function storage() {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null; // storage blocked (private modes, strict cookie settings): every visit is a first visit
+  }
+}
+
+/** Has this browser prepared every scene before? */
+// The version of the site this page belongs to (vite.config.js, buildId). The browser remembers which
+// version it last prepared fully; a new version is prepared again, under the loading screen.
+const BUILD = (typeof document !== 'undefined' && document.querySelector('meta[name="dypu-build"]')?.content) || 'dev';
+
+export const preparedBefore = () => storage()?.getItem(PREPARED_KEY) === BUILD;
+
 const stages = Object.fromEntries(STAGES.map((s) => [s.id, { download: 0, built: false, skipped: false }]));
+// what the loading screen waits for: every scene the first time, only the gate after that
+const required = preparedBefore() ? STAGES.filter(({ id }) => id === 'top') : STAGES;
+const requiredWeight = required.reduce((sum, { weight }) => sum + weight, 0);
 let state = { progress: 0, done: false, label: STAGES[0].label };
 const listeners = new Set();
+const complete = (id) => stages[id].built || stages[id].skipped;
 
 function recompute() {
   let total = 0;
-  for (const { id, weight } of STAGES) {
+  for (const { id, weight } of required) {
     const s = stages[id];
-    const fraction = s.built || s.skipped ? 1 : Math.min(1, s.download) * 0.8;
+    const fraction = complete(id) ? 1 : Math.min(1, s.download) * 0.8;
     total += weight * fraction;
   }
-  const done = STAGES.every(({ id }) => stages[id].built || stages[id].skipped);
-  const current = STAGES.find(({ id }) => !(stages[id].built || stages[id].skipped));
+  total = (total / requiredWeight) * 100;
+  const done = required.every(({ id }) => complete(id));
+  const current = required.find(({ id }) => !complete(id));
   const progress = done ? 100 : Math.min(99, Math.max(state.progress, Math.floor(total)));
+  // remember once every scene, not only the required ones, has been prepared in this browser
+  if (STAGES.every(({ id }) => stages[id].built)) storage()?.setItem(PREPARED_KEY, BUILD);
   if (progress === state.progress && done === state.done && (current?.label ?? 'Ready') === state.label) return;
   state = { progress, done, label: current?.label ?? 'Ready' };
   listeners.forEach((l) => l());

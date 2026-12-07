@@ -2,6 +2,8 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import { PROGRAMS, SCHOOLS, programPath, schoolPath } from './src/constants/programsData.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -67,6 +69,45 @@ function siteMeta(env) {
   };
 }
 
+/** Every file under `dir`, as paths relative to it, in a stable order. */
+function filesUnder(dir, base = dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? filesUnder(path.join(dir, e.name), base) : [path.relative(base, path.join(dir, e.name))]))
+    .sort();
+}
+
+/**
+ * Stamps the page with an id of everything it is made of: the build's own files (their names already
+ * carry a hash of their content) and every file under public/ (3D models, textures, photos, boot.js).
+ * The same site gives the same id. public/boot.js compares it with the id the browser last prepared:
+ * equal, and a refresh just refreshes, with no loading screen; different (the site has changed), and the
+ * loading screen shows while the changed files arrive.
+ */
+function buildId() {
+  return {
+    name: 'build-id',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const hash = createHash('sha256');
+        for (const name of Object.keys(ctx.bundle || {}).sort()) hash.update(`${name}\n`);
+        const pub = path.join(__dirname, 'public');
+        for (const file of filesUnder(pub)) {
+          hash.update(`${file.split(path.sep).join('/')}\n`);
+          hash.update(fs.readFileSync(path.join(pub, file)));
+        }
+        const id = hash.digest('hex').slice(0, 16);
+        const tag = '<script src="/boot.js"></script>';
+        if (!html.includes(tag)) throw new Error('boot.js tag not found in index.html');
+        return html.replace(tag, `<meta name="dypu-build" content="${id}" />\n    ${tag}`);
+      }
+    }
+  };
+}
+
 /** Serves api/enquiry.js under `npm run dev`, with the same Vercel-style req/res helpers. */
 function devApi(serverEnv) {
   return {
@@ -92,7 +133,7 @@ function devApi(serverEnv) {
 export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, __dirname, 'VITE_');
   return {
-    plugins: [react(), siteMeta(env), devApi(loadEnv(mode, __dirname, 'SHEETS_'))],
+    plugins: [react(), siteMeta(env), buildId(), devApi(loadEnv(mode, __dirname, 'SHEETS_'))],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src')

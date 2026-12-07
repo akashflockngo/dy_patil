@@ -148,32 +148,104 @@ test.describe('whole page', () => {
   });
 });
 
-test.describe('hero film', () => {
-  test('is driven by scroll: frames advance going down and rewind going up', async ({ page }) => {
+test.describe('hero walk', () => {
+  test('follows the scrollbar through the building: rooms advance going down and rewind going up', async ({ page }) => {
     const errors = watchErrors(page);
     await ready(page);
-    const frameAt = async (screens) => {
-      await page.evaluate((y) => window.scrollTo(0, y * innerHeight), screens);
-      // the pack streams in and frames decode off-thread: wait until the drawn frame settles
-      let last = -2;
-      for (let i = 0; i < 40; i++) {
-        await page.waitForTimeout(150);
-        const f = await page.evaluate(() => Number(document.querySelector('.hero-film')?.dataset.frame ?? -1));
-        if (f === last && f >= 0) return f;
-        last = f;
-      }
-      return last;
+    // scroll to a point of the walk (0..1), using the same timeline as the page (heroTimeline.js, interiorWalk.js)
+    const roomAt = async (w) => {
+      await page.evaluate((w) => {
+        const el = document.getElementById('top');
+        const top = el.getBoundingClientRect().top + scrollY;
+        const end = el.offsetHeight - innerHeight;
+        const gateSpan = Math.min(end, 3.8 * innerHeight);
+        const walkStart = gateSpan * 0.8;
+        const f = 0.115 + w * (0.84 - 0.115); // interiorWalk.js: walkAt starts at WALK_FROM, after the dissolve
+        window.scrollTo(0, top + walkStart + f * (end - walkStart));
+      }, w);
+      await page.waitForTimeout(400);
+      return page.evaluate(() => {
+        const r = document.querySelector('.hero-room');
+        return Number(getComputedStyle(r).opacity) > 0.5 ? Number(r.dataset.room) : -1;
+      });
     };
+    // the middle of each room's stop (interiorWalk.js: arrive = 0.06 + i * 0.135, lingering 0.06)
+    const stops = [0, 1, 2, 3, 4, 5].map((i) => 0.09 + i * 0.135);
     const down = [];
-    for (const y of [2, 3.4, 4, 4.6, 5.2, 5.8, 6.6]) down.push(await frameAt(y));
+    for (const w of stops) down.push(await roomAt(w));
+    expect(down, 'each room in turn going down').toEqual([0, 1, 2, 3, 4, 5]);
     const up = [];
-    for (const y of [5.8, 4.6, 3.4, 2]) up.push(await frameAt(y));
+    for (const w of [...stops].reverse()) up.push(await roomAt(w));
+    expect(up, 'and back again going up').toEqual([5, 4, 3, 2, 1, 0]);
 
-    for (let i = 1; i < down.length; i++) expect(down[i], `frames advance going down: ${down}`).toBeGreaterThanOrEqual(down[i - 1]);
-    expect(down.at(-1), 'reaches the last frame').toBeGreaterThan(150);
-    for (let i = 1; i < up.length; i++) expect(up[i], `frames rewind going up: ${up}`).toBeLessThan(up[i - 1]);
-    expect(up.at(-1), 'back at the first frame').toBe(0);
+    // the closing title shows at the window, at the end of the hero, and the gate copy is back at the top
+    await page.evaluate(() => {
+      const el = document.getElementById('top');
+      window.scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight - innerHeight);
+    });
+    await expect(page.locator('.hero-end')).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator('.hero-copy')).toHaveCSS('opacity', '1');
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('return visit', () => {
+  test('a refresh shows no loading screen and opens at the same place, then its 3D', async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors = watchErrors(page);
+    await ready(page);
+    // the first visit prepares every scene before the loading screen lifts, and the browser remembers it
+    const build = await page.locator('meta[name="dypu-build"]').getAttribute('content');
+    expect(build, 'the page carries its build id').toMatch(/^[0-9a-f]{16}$/);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('dypu:3d-prepared')), { timeout: 120_000 }).toBe(build);
+
+    // somewhere in the library chapter
+    const place = await page.evaluate(() => {
+      const el = document.getElementById('library');
+      const y = Math.round(el.getBoundingClientRect().top + scrollY + innerHeight);
+      // through the smooth-scroll library, as a wheel or finger would; a bare scrollTo can be undone by it
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+      return y;
+    });
+    await expect.poll(() => scrollY(page)).toBe(place);
+    await page.waitForTimeout(500);
+    await page.reload();
+
+    // the first moment the page may paint: already at the place, with no loading screen over it
+    const first = await page
+      .waitForFunction(
+        () => {
+          const html = document.documentElement;
+          if (!document.body || html.classList.contains('restoring')) return false;
+          const loader = document.querySelector('.preloader');
+          return {
+            returning: html.classList.contains('returning'),
+            y: scrollY,
+            loader: loader ? getComputedStyle(loader).display : 'none'
+          };
+        },
+        null,
+        { timeout: 60_000, polling: 'raf' }
+      )
+      .then((h) => h.jsonValue());
+    expect(first.returning, 'marked as a return visit').toBe(true);
+    expect(first.loader, 'no loading screen').toBe('none');
+    expect(Math.abs(first.y - place), `back at ${place}, got ${first.y}`).toBeLessThan(4);
+
+    // the library's 3D takes over from its still (WebKit draws 3D in software here, so allow it time)
+    await expect(page.locator('#library [data-ready]').first()).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
+    expect(Math.abs((await scrollY(page)) - place), 'still at the place').toBeLessThan(4);
+    expect(errors).toEqual([]);
+  });
+
+  test('a fresh visit still starts at the top', async ({ page }) => {
+    await ready(page);
+    await page.evaluate(() => window.scrollTo(0, innerHeight * 5));
+    await page.waitForTimeout(500);
+    await ready(page); // a new navigation, not a refresh
+    expect(await scrollY(page)).toBeLessThanOrEqual(2);
   });
 });
 

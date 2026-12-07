@@ -14,9 +14,9 @@
  * One chapter at a time, in idle time, so the warm-up never competes with itself or with what the
  * visitor is looking at. Skipped on Data Saver and 2G.
  */
-import { isConstrainedGPU } from '../utils/device.js';
+import { keepsScenes } from '../utils/device.js';
 import { requestPremount, whenBuildAllowed, whenCanvasReady } from './canvasEvents.js';
-import { reportStage } from './loadProgress.js';
+import { preparedBefore, reportStage } from './loadProgress.js';
 
 const CHAPTERS = [
   { id: 'campus', load: () => import('../features/campus-tour/three/CampusScene.jsx') },
@@ -26,6 +26,25 @@ const CHAPTERS = [
 ];
 
 let started = false;
+
+/**
+ * Resolves a moment after the loading screen has lifted (it sets data-loaded on <html>). On a return
+ * visit the loading screen waits only for the gate, so the later chapters must not be built while it
+ * is still up: building them blocks the main thread, which held the screen for 14 s instead of 2.
+ */
+function whenPageShown(settleMs = 1200) {
+  const html = document.documentElement;
+  return new Promise((resolve) => {
+    const settle = () => setTimeout(resolve, settleMs);
+    if ('loaded' in html.dataset) return settle();
+    const watch = new MutationObserver(() => {
+      if (!('loaded' in html.dataset)) return;
+      watch.disconnect();
+      settle();
+    });
+    watch.observe(html, { attributes: true, attributeFilter: ['data-loaded'] });
+  });
+}
 
 const idle = () =>
   new Promise((resolve) => {
@@ -78,9 +97,12 @@ export function warmUpScenes({ delayMs = 1200 } = {}) {
   // the resource timing buffer defaults to 250 entries; this page loads more than that
   performance.setResourceTimingBufferSize?.(2000);
   setTimeout(async () => {
-    const build = !isConstrainedGPU(); // phones only download ahead; they build when the chapter is near
+    const build = keepsScenes(); // phones short of memory only download ahead; they build when the chapter is near
     // the opening scene first: chapters download after it, so they never slow the first thing seen
     await whenCanvasReady('top', 15000);
+    // first visit: the loading screen is waiting for these chapters. Return visit: it is not, and their
+    // files are already cached, so build them once the visitor is looking at the page.
+    if (preparedBefore()) await whenPageShown();
     for (const chapter of CHAPTERS) {
       await idle();
       try {
@@ -89,12 +111,12 @@ export function warmUpScenes({ delayMs = 1200 } = {}) {
         reportStage(chapter.id, { download: 1 });
         if (build) {
           // building a context and uploading textures costs main-thread and GPU-process time: do it in a
-          // scroll pause, and never while the hero film is being scrubbed
+          // scroll pause, and never during the hero's walk through the building
           await whenBuildAllowed();
           requestPremount(chapter.id);
           await whenCanvasReady(chapter.id, 20000);
         }
-        // phones stop at downloading: they build a chapter only when it is near, to stay within GPU memory
+        // phones short of memory stop at downloading: they build a chapter only when it is near
         reportStage(chapter.id, { built: true });
       } catch {
         // a failed warm-up is harmless: the chapter loads normally when reached

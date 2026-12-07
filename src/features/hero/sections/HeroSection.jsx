@@ -1,68 +1,33 @@
-import { lazy, useEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useRef } from 'react';
 import LazyCanvas from '../../../components/common/LazyCanvas.jsx';
-import { band, smooth } from '../../../utils/math.js';
+import { band, lerp, smooth } from '../../../utils/math.js';
 import { scrollToTarget, useSectionProgress } from '../../../hooks/useScrollProgress.js';
 import { setWarmupHold } from '../../../three/canvasEvents.js';
-import { FILM_FROM_GATE, GATE_SCREENS, HERO_HEIGHT_VH, filmFraction, heroPhases } from '../heroTimeline.js';
-import { FrameFilm, createScrubber } from '../frameFilm.js';
+import { ENTER_AT, GATE_SCREENS, HERO_HEIGHT_VH, heroPhases, veilAt } from '../heroTimeline.js';
+import { ROOMS, roomInView, walkAt } from '../interiorWalk.js';
 import { Heading } from '../../../components/ui/Heading.jsx';
 
-// The opening shots of the campus film as frame packs (scripts/build-hero-film.mjs). The full film
-// is kept in assets-source/ and is not deployed.
 // The gate is the first screen, but its 3D code loads in parallel with the page rather than before it.
+// The same scene then walks on through the academic building (three/InteriorWalk.jsx).
 const GateScene = lazy(() => import('../three/GateScene.jsx'));
-
-const FILM = {
-  large: '/media/video/hero-film-lg.bin', // 1280x720, 4.5 MB: landscape screens
-  portrait: '/media/video/hero-film-pt.bin', // the centre 405x720 slice, 1.7 MB: phones held upright
-  small: '/media/video/hero-film-sm.bin' // 640x360, 2 MB: small landscape screens, Data Saver, slow networks
-};
-
-function pickFilm() {
-  const conn = navigator.connection;
-  if (conn?.saveData || /(^|-)(2g|3g)$/.test(conn?.effectiveType || '')) return FILM.small;
-  // phones held upright; a portrait tablet (3:4) is wider than the 9:16 slice and keeps the full frame
-  if (window.innerWidth / window.innerHeight < 0.7) return FILM.portrait;
-  return window.innerWidth < 900 ? FILM.small : FILM.large;
-}
 
 export default function HeroSection() {
   const section = useRef(null);
   const a = useRef(null);
   const b = useRef(null);
   const c = useRef(null);
-  const filmCanvas = useRef(null);
+  const veil = useRef(null);
+  const shade = useRef(null);
+  const room = useRef(null);
+  const roomShown = useRef(-1);
   const hint = useRef(null);
   const bar = useRef(null);
-  const player = useRef(null); // { film, scrubber } once loading has started
-  const [gateCovered, setGateCovered] = useState(false);
-  const covered = useRef(false);
   const holding = useRef(false);
 
-  useEffect(
-    () => () => {
-      player.current?.abort.abort();
-      player.current?.film.close();
-      setWarmupHold('hero-film', false);
-    },
-    []
-  );
-
-  // Starts streaming the frames once the visitor is part-way through the gate (not on page load, so
-  // a visitor who never scrolls downloads nothing). The canvas keeps showing its poster until the
-  // first frame is drawn; if the pack cannot load, the poster simply stays.
-  const startFilm = () => {
-    if (player.current || !filmCanvas.current) return;
-    const film = new FrameFilm(pickFilm());
-    const scrubber = createScrubber(filmCanvas.current, film);
-    const abort = new AbortController();
-    player.current = { film, scrubber, abort };
-    film.onProgress = scrubber.refresh;
-    film.load(abort.signal).catch(() => {});
-  };
+  useEffect(() => () => setWarmupHold('hero-walk', false), []);
 
   useSectionProgress(section, () => {
-    const { gate, film: f, total } = heroPhases(section.current);
+    const { gate, walk: f, total } = heroPhases(section.current);
     const set = (el, o, y = 0) => {
       if (!el) return;
       el.style.opacity = o;
@@ -76,39 +41,52 @@ export default function HeroSection() {
     const ob = band(gate, 0.3, 0.38, 0.56, 0.64);
     set(b.current, ob, (1 - ob) * 30);
 
-    // act 2: the film, scrubbed by scroll, forwards and backwards
-    if (gate > 0.25) startFilm();
-    if (filmCanvas.current) filmCanvas.current.style.opacity = smooth(FILM_FROM_GATE, FILM_FROM_GATE + 0.13, gate);
-    player.current?.scrubber.seek(filmFraction(f));
+    // act 2: a warm light covers the change of scene, then the walk through the building
+    if (veil.current) {
+      const v = veilAt(gate);
+      veil.current.style.opacity = v;
+      veil.current.style.visibility = v < 0.01 ? 'hidden' : 'visible';
+    }
+    const inView = gate >= ENTER_AT ? roomInView(walkAt(f)) : { index: -1, strength: 0 };
+    if (room.current) {
+      if (inView.index >= 0 && inView.index !== roomShown.current) {
+        roomShown.current = inView.index;
+        room.current.dataset.room = String(inView.index);
+        room.current.querySelector('b').textContent = ROOMS[inView.index].title;
+        room.current.querySelector('span').textContent = ROOMS[inView.index].text;
+      }
+      // hidden while the warm light covers the change of scene, so it never labels a blank screen
+      const shown = inView.strength * (1 - veilAt(gate));
+      set(room.current, shown, (1 - shown) * 16);
+    }
 
-    // from just before the film until its end, no other chapter is built in the background
+    // from just before the walk until its end, no other chapter is built in the background
     const hold = gate > 0.5 && f < 1;
     if (hold !== holding.current) {
       holding.current = hold;
-      setWarmupHold('hero-film', hold);
-    }
-
-    // the film fully covers the gate: stop drawing the 3D underneath
-    const nowCovered = gate > FILM_FROM_GATE + 0.15;
-    if (nowCovered !== covered.current) {
-      covered.current = nowCovered;
-      setGateCovered(nowCovered);
+      setWarmupHold('hero-walk', hold);
     }
 
     const oc = smooth(0.74, 0.86, f);
     set(c.current, oc, (1 - oc) * 30);
+    // the shade keeps the opening copy and the closing title readable; inside, the rooms stay clear
+    // eased through the change of scene with the dissolve, so it never jumps at the switch
+    if (shade.current) {
+      const inside = 0.12 + 0.88 * oc;
+      shade.current.style.opacity = gate < ENTER_AT ? lerp(1, inside, veilAt(gate)) : inside;
+    }
 
     if (hint.current) hint.current.style.opacity = 1 - smooth(0.02, 0.06, gate);
     if (bar.current) bar.current.style.transform = `scaleY(${total})`;
   });
 
-  // "Walk through the gate": glide to where the doors are open and the film begins
+  // "Walk through the gate": glide to just inside the building
   const walkThroughGate = (e) => {
     e.preventDefault();
     const el = section.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    scrollToTarget(top + GATE_SCREENS * window.innerHeight * (FILM_FROM_GATE + 0.16));
+    scrollToTarget(top + GATE_SCREENS * window.innerHeight * (ENTER_AT + 0.1));
   };
 
   return (
@@ -116,14 +94,13 @@ export default function HeroSection() {
       <div className="stage">
         <LazyCanvas
           eager
-          paused={gateCovered}
           camera={{ fov: 38, position: [0, 1.75, 25] }}
-          fallbackImage="/media/campus/aerial.jpg"
+          fallbackImage="/media/posters/top.webp"
         >
           <GateScene sectionRef={section} />
         </LazyCanvas>
-        <canvas ref={filmCanvas} className="hero-film" aria-hidden="true" />
-        <div className="hero-shade" />
+        <div ref={veil} className="hero-veil" aria-hidden="true" />
+        <div ref={shade} className="hero-shade" />
 
         <div ref={a} className="hero-copy">
           <p className="hero-name">D Y Patil University, Pune | Ambi</p>
@@ -156,6 +133,11 @@ export default function HeroSection() {
             counts over 3,75,000 alumni.
           </p>
         </div>
+
+        <p ref={room} className="hero-room" aria-hidden="true">
+          <b />
+          <span />
+        </p>
 
         <div ref={c} className="hero-end">
           <h2 className="display xl">An 80-acre campus at Ambi</h2>

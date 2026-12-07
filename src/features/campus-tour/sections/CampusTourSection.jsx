@@ -24,7 +24,7 @@ export default function CampusTourSection() {
   return (
     <section id="campus" ref={section} className="pin campus" style={{ height: '740vh' }} aria-label="Aerial tour of the campus">
       <div className="stage">
-        <LazyCanvas camera={{ fov: 34, position: [78, 70, 128], far: 2000 }} fallbackImage="/media/campus/aerial.jpg">
+        <LazyCanvas camera={{ fov: 34, position: [78, 70, 128], far: 2000 }} fallbackImage="/media/posters/campus.webp">
           <CampusScene sectionRef={section} active={stop} onStop={onStop} onPick={goTo} />
         </LazyCanvas>
         <div className="campus-shade" />

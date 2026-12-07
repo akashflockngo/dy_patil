@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let mod;
 beforeEach(async () => {
+  localStorage.clear(); // a first visit unless a test says otherwise
   vi.resetModules(); // fresh progress state for each test
   mod = await import('../loadProgress.js');
 });
@@ -39,5 +40,24 @@ describe('3D preparation progress', () => {
     reportStage('top', { built: true });
     for (const id of ['campus', 'library', 'sports', 'convocation']) reportStage(id, { skipped: true });
     expect(getLoadProgress()).toMatchObject({ progress: 100, done: true });
+  });
+
+  it('counts scenes the device does not prepare ahead (Data Saver) as complete, without marking them prepared', () => {
+    const { reportStage, preparedBefore } = mod;
+    reportStage('top', { built: true });
+    for (const id of ['campus', 'library', 'sports', 'convocation']) reportStage(id, { skipped: true });
+    expect(preparedBefore()).toBe(false);
+  });
+
+  it('on a return visit waits only for the gate, while the rest still build in the background', async () => {
+    for (const { id } of mod.STAGES) mod.reportStage(id, { built: true });
+    expect(mod.preparedBefore()).toBe(true);
+
+    vi.resetModules(); // the next page load in the same browser
+    const again = await import('../loadProgress.js');
+    again.reportLoading({ progress: 50 });
+    expect(again.getLoadProgress()).toMatchObject({ progress: 40, done: false, label: 'Entrance gate' });
+    again.reportStage('top', { built: true });
+    expect(again.getLoadProgress()).toMatchObject({ progress: 100, done: true, label: 'Ready' });
   });
 });

@@ -1,14 +1,25 @@
 /* ---------- pinned 3D & parallax chapters ---------- */
 .pin { position: relative; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-/* own stacking context: the fallback photo inside must never paint over the shades, copy or hero film after it */
+/* own stacking context: the fallback photo inside must never paint over the shades and copy after it */
 .canvas-wrap { position: absolute; inset: 0; isolation: isolate; }
 .canvas-wrap canvas { display: block; }
 
 /* hero */
 .hero { background: var(--ink); }
 /* scroll-scrubbed film (frame canvas); its poster shows until the first frame is drawn */
-.hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; background: #1a1c22 url(/media/campus/aerial.jpg) center / cover no-repeat; }
+/* the change from the gate to the building: the gate dissolves into a still of the corridor's first frame,
+   and the live corridor takes over underneath it, so no blank or flash of light is ever seen
+   (stills from npm run build:posters; fetched once the page is up, never competing with the first screen) */
+.hero-veil { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; background: #c9bfb0 center / cover no-repeat; }
+html[data-loaded] .hero-veil { background-image: url(/media/posters/walk.webp); }
+@media (max-aspect-ratio: 4 / 5) {
+  html[data-loaded] .hero-veil { background-image: url(/media/posters/walk-tall.webp); }
+}
+/* the room in view during the walk, like a label beside a doorway */
+.hero-room { position: absolute; left: clamp(1.2rem, 6vw, 6rem); bottom: clamp(5rem, 12vh, 8rem); max-width: 380px; padding: 1rem 1.2rem 1.05rem; border-left: 3px solid var(--crimson-l); background: rgba(18, 20, 28, 0.88); box-shadow: 0 12px 32px rgba(14, 16, 24, 0.28); color: #fff; border-radius: 0 10px 10px 0; opacity: 0; visibility: hidden; pointer-events: none; }
+.hero-room b { display: block; font-family: var(--display); font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 600; line-height: 1.15; }
+.hero-room span { display: block; margin-top: 0.35rem; font-size: 0.92rem; line-height: 1.5; color: rgba(255, 255, 255, 0.82); }
 .hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(14, 16, 24, 0.62) 0%, rgba(14, 16, 24, 0.15) 45%, transparent 70%), linear-gradient(0deg, rgba(14, 16, 24, 0.5), transparent 35%); }
 .hero-copy { position: absolute; left: clamp(1.2rem, 6vw, 6rem); right: clamp(1.2rem, 6vw, 6rem); bottom: clamp(5.5rem, 13vh, 9rem); max-width: 720px; color: #fff; }
 .hero-copy .display { text-shadow: 0 8px 40px rgba(0, 0, 0, 0.35); margin-bottom: 1.4rem; }

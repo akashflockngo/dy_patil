@@ -32,7 +32,7 @@ export default function StadiumSection() {
     <>
       <section id="sports" ref={section} className="pin stadium-sec" style={{ height: '460vh' }} aria-label="The Multi-Sports Stadium">
         <div className="stage">
-          <LazyCanvas camera={{ fov: 40, position: [70, 70, 150], near: 0.05, far: 900 }} fallbackImage={SPORTS.poster}>
+          <LazyCanvas camera={{ fov: 40, position: [70, 70, 150], near: 0.05, far: 900 }} fallbackImage="/media/posters/sports.webp">
             <StadiumScene sectionRef={section} />
           </LazyCanvas>
           <div className="stadium-shade" />

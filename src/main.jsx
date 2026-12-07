@@ -4,8 +4,11 @@ import 'lenis/dist/lenis.css';
 import './styles/index.css';
 import App from './app/App.jsx';
 import { loadDetailPages, matchRoute } from './app/routes.js';
+import { restorePlace } from './app/returnVisit.js';
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+// a refresh of a return visit: back to the visitor's place before anything is painted (public/boot.js)
+restorePlace();
 
 const mount = () =>
   ReactDOM.createRoot(document.getElementById('root')).render(

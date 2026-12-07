@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Environment, useGLTF, useTexture } from '@react-three/drei';
+import { Detailed, Environment, useGLTF, useTexture } from '@react-three/drei';
 import {
   Grade,
   HDRI,
@@ -11,13 +11,14 @@ import {
   drawCrest,
   useDotTexture,
   isConstrainedGPU,
-  preloadAssets
+  preloadAssets,
+  ThrottledShadows
 } from '../../../three/shared/common.jsx';
 
 export const PRELOAD_URLS = preloadAssets({
   hdri: [HDRI.hall],
   pbr: ['wood_floor', 'white_rough_plaster', 'wood_table'],
-  textures: ['/assets/textures/leather_red_02/nor_gl.jpg'],
+  textures: ['/3d/textures/leather_red_02/nor_gl.jpg'],
   models: ['wooden_bookshelf_worn', 'desk_lamp_arm_01', 'modern_ceiling_lamp_01']
 });
 import { sectionProgress } from '../../../hooks/useScrollProgress.js';
@@ -358,10 +359,43 @@ function Chair({ x, z, ry }) {
   );
 }
 
+/**
+ * The desk lamp is a scanned model of about 22,600 triangles: eight of them were a third of the
+ * library's triangles while each is a few centimetres on screen, and the scene scrolled at 36 fps.
+ * Up close the model is drawn; from LAMP_DETAIL metres away, a lamp of a few primitives in the model's
+ * own finish, which looks the same at that size.
+ */
+const LAMP_DETAIL = 7;
+function SimpleLamp({ material }) {
+  return (
+    <group>
+      <mesh material={material} position-y={0.012}>
+        <cylinderGeometry args={[0.085, 0.095, 0.024, 16]} />
+      </mesh>
+      <mesh material={material} position={[0, 0.2, 0.04]} rotation-x={-0.2}>
+        <cylinderGeometry args={[0.009, 0.009, 0.38, 6]} />
+      </mesh>
+      <mesh material={material} position={[0, 0.38, 0.14]} rotation-x={1.1}>
+        <cylinderGeometry args={[0.008, 0.008, 0.24, 6]} />
+      </mesh>
+      <mesh material={material} position={[0, 0.4, 0.26]} rotation-x={0.5}>
+        <coneGeometry args={[0.075, 0.13, 16, 1, true]} />
+      </mesh>
+    </group>
+  );
+}
+
 function Tables() {
   const wood = usePBR('wood_table', [2, 1]);
   const lamp = useGLTF(MODEL('desk_lamp_arm_01'));
   const clonedLamps = useMemo(() => TABLES.map(() => lamp.scene.clone(true)), [lamp.scene]);
+  const lampFinish = useMemo(() => {
+    let m = null;
+    lamp.scene.traverse((o) => {
+      if (!m && o.isMesh) m = Array.isArray(o.material) ? o.material[0] : o.material;
+    });
+    return m;
+  }, [lamp.scene]);
 
   return TABLES.map(([x, z], i) => (
     <group key={i} position={[x, 0, z]}>
@@ -387,7 +421,10 @@ function Tables() {
       {[-1.05, 0, 1.05].flatMap((cz) =>
         [-1, 1].map((s) => <Chair key={`${cz}${s}`} x={s * 0.82} z={cz} ry={s < 0 ? Math.PI / 2 : -Math.PI / 2} />)
       )}
-      <primitive object={clonedLamps[i]} position={[0.25, 0.785, -0.6]} rotation-y={Math.PI} scale={0.85} />
+      <Detailed distances={[0, LAMP_DETAIL]} position={[0.25, 0.785, -0.6]} rotation-y={Math.PI} scale={0.85}>
+        <primitive object={clonedLamps[i]} />
+        <SimpleLamp material={lampFinish} />
+      </Detailed>
       {i === 5 && <pointLight position={[0.15, 1.45, -0.75]} intensity={1.8} distance={5} decay={2} color="#ffd59a" />}
     </group>
   ));
@@ -402,15 +439,50 @@ function CeilingLamps() {
   }, []);
   const cloned = useMemo(() => spots.map(() => scene.clone(true)), [scene, spots]);
 
-  return spots.map((z, i) => (
-    <group key={z} position={[0, 0, z]}>
-      <mesh position={[0, HALL.h - 0.9, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, 1.6, 4]} />
-        <meshStandardMaterial color="#222" />
-      </mesh>
-      <primitive object={cloned[i]} position={[0, HALL.h - 2.25, 0]} scale={2.4} rotation-x={Math.PI} />
-      <pointLight position={[0, HALL.h - 2.0, 0]} intensity={4} distance={9} decay={2} color="#ffcf8f" />
-    </group>
+  return (
+    <>
+      {spots.map((z, i) => (
+        <group key={z} position={[0, 0, z]}>
+          <mesh position={[0, HALL.h - 0.9, 0]}>
+            <cylinderGeometry args={[0.006, 0.006, 1.6, 4]} />
+            <meshStandardMaterial color="#222" />
+          </mesh>
+          <primitive object={cloned[i]} position={[0, HALL.h - 2.25, 0]} scale={2.4} rotation-x={Math.PI} />
+        </group>
+      ))}
+      <LampLights spots={spots} />
+    </>
+  );
+}
+
+/**
+ * The warm pool of light under each ceiling lamp. Every light is paid for on every pixel of every
+ * frame, and a lamp's light reaches 9 m while the fog closes in from 14 m, so the far lamps cost as much
+ * as the near ones but are never seen. Three lights instead, always at the three lamps nearest the
+ * camera: the same pools wherever the visitor looks, at a fraction of the cost (the scroll ran at
+ * 28-35 ms a frame here). The number of lights never changes, so no shader is rebuilt mid-scroll.
+ */
+const LAMP_POOL = 3;
+function LampLights({ spots }) {
+  const lights = useRef([]);
+  const camera = useThree((s) => s.camera);
+  useFrame(() => {
+    const nearest = spots
+      .map((z) => [z, Math.abs(z - camera.position.z)])
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, LAMP_POOL);
+    nearest.forEach(([z], i) => lights.current[i]?.position.set(0, HALL.h - 2.0, z));
+  });
+  return Array.from({ length: LAMP_POOL }, (_, i) => (
+    <pointLight
+      key={i}
+      ref={(l) => (lights.current[i] = l)}
+      position={[0, HALL.h - 2.0, spots[i] ?? 0]}
+      intensity={4}
+      distance={9}
+      decay={2}
+      color="#ffcf8f"
+    />
   ));
 }
 
@@ -482,7 +554,7 @@ function HeroBook({ prog }) {
   const cover = useRef();
   const pages = useRef([]);
   const { camera } = useThree();
-  const leatherN = useTexture('/assets/textures/leather_red_02/nor_gl.jpg');
+  const leatherN = useTexture('/3d/textures/leather_red_02/nor_gl.jpg');
   const tex = useMemo(
     () => ({
       cover: canvasTexture(512, 720, (x, w, h) => {
@@ -745,6 +817,7 @@ export default function LibraryScene({ sectionRef }) {
       <Shafts />
       <Dust />
       <Director sectionRef={sectionRef} prog={prog} />
+      <ThrottledShadows every={3} />
       <Grade bloom={0.75} threshold={0.82} vignette={0.62} noise={0.04} />
     </>
   );

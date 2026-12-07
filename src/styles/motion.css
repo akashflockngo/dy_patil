@@ -41,6 +41,8 @@ html.motion[data-loaded] .hero-copy .hero-name { animation: rv-up 1s var(--rv-ea
 html.motion[data-loaded] .hero-copy .lede { animation: rv-up 1.1s var(--rv-ease) 0.95s both; }
 html.motion[data-loaded] .hero-copy .actions { animation: rv-up 1.1s var(--rv-ease) 1.1s both; }
 html.motion[data-loaded] .scroll-hint { animation: rv-fade 1s ease 1.6s both; }
+/* a return visit opens as it was left: nothing replays (public/boot.js) */
+html.motion.returning[data-loaded] .hero-copy *, html.motion.returning[data-loaded] .scroll-hint { animation: none; }
 
 @keyframes rv-word { from { transform: translate3d(0, 110%, 0); } }
 @keyframes rv-up { from { opacity: 0; transform: translate3d(0, 28px, 0); } }

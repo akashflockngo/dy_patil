@@ -1,11 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useEnvironment, useGLTF, useTexture } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette, Noise, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode, BlendFunction } from 'postprocessing';
 import { isConstrainedGPU } from '../../utils/device.js';
 
-const T = '/assets/textures';
+const T = '/3d/textures';
 
 /*
  * Asset preloading. Each scene module calls preloadAssets() at import time with exactly the URLs its
@@ -39,13 +40,13 @@ export function preloadAssets({ pbr = [], textures = [], models = [], hdri = [] 
 }
 
 export const HDRI = {
-  dawn: '/assets/hdri/kiara_1_dawn_1k.hdr',
-  sky: '/assets/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr',
-  hall: '/assets/hdri/entrance_hall_1k.hdr',
-  night: '/assets/hdri/dikhololo_night_1k.hdr'
+  dawn: '/3d/hdri/kiara_1_dawn_1k.hdr',
+  sky: '/3d/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr',
+  hall: '/3d/hdri/entrance_hall_1k.hdr',
+  night: '/3d/hdri/dikhololo_night_1k.hdr'
 };
 
-export const MODEL = (id) => `/assets/models/${id}/${id}.gltf`;
+export const MODEL = (id) => `/3d/models/${id}/${id}.gltf`;
 
 export { isConstrainedGPU };
 
@@ -91,13 +92,36 @@ export function usePBR(name, repeat = [1, 1], { metal = false, normalScale = 1 }
   return bundle.props;
 }
 
+/**
+ * Redraws the shadow map every `every` frames instead of every frame. Drawing it renders the whole scene
+ * a second time from the light; in the campus and library scenes, where only a few small things move
+ * (cars, people, a book), that held scrolling near 36 fps on an integrated GPU. A moving shadow updated
+ * 20 times a second looks the same as one updated 60 times.
+ */
+export function ThrottledShadows({ every = 3 }) {
+  const gl = useThree((s) => s.gl);
+  const frame = useRef(0);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useFrame(() => {
+    frame.current += 1;
+    if (frame.current % every === 0) gl.shadowMap.needsUpdate = true;
+  });
+  return null;
+}
+
 /** Cinematic grade shared by every 3D scene */
-export function Grade({ bloom = 0.6, threshold = 0.85, vignette = 0.55, noise = 0.035, children }) {
+export function Grade({ bloom = 0.6, threshold = 0.85, vignette = 0.55, noise = 0.035, bloomRef, children }) {
   const multisampling = useMemo(() => (isConstrainedGPU() ? 0 : 2), []);
   return (
     <EffectComposer multisampling={multisampling} enableNormalPass={false}>
       {children}
-      <Bloom mipmapBlur levels={isConstrainedGPU() ? 5 : 8} intensity={bloom} luminanceThreshold={threshold} luminanceSmoothing={0.2} radius={0.75} />
+      <Bloom ref={bloomRef} mipmapBlur levels={isConstrainedGPU() ? 5 : 8} intensity={bloom} luminanceThreshold={threshold} luminanceSmoothing={0.2} radius={0.75} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <Noise premultiply blendFunction={BlendFunction.SOFT_LIGHT} opacity={noise} />
       <Vignette eskil={false} offset={0.22} darkness={vignette} />

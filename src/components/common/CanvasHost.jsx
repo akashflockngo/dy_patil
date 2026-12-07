@@ -77,6 +77,58 @@ function FirstFrames({ onReady }) {
   return null;
 }
 
+// Resolution governor: every scene keeps its own frame rate up by drawing fewer pixels when the GPU
+// falls behind, and more again once it has room. Scroll drives everything on this site, so a steady
+// frame rate matters more than the last bit of sharpness. Measured on an integrated GPU, the library and
+// campus scenes ran at 28-35 ms a frame at full resolution while scrolling.
+const SLOW_MS = 22; // under about 45 fps: draw fewer pixels
+const FAST_MS = 12; // clear headroom: draw more again
+const STEP = 0.25;
+const MIN_DPR = 0.75;
+const WINDOW = 30; // frames averaged
+const COOLDOWN_MS = 1000;
+
+function AdaptiveResolution() {
+  const setDpr = useThree((s) => s.setDpr);
+  const start = useThree((s) => s.viewport.dpr);
+  const st = useRef(null);
+  if (!st.current) st.current = { dpr: start, max: start, times: [], last: 0, changed: 0, fastSince: 0 };
+
+  useFrame(() => {
+    // scripts/build-posters.mjs captures stills at full resolution
+    if (window.__fullResolution) return;
+    const s = st.current;
+    const now = performance.now();
+    const dt = now - s.last;
+    s.last = now;
+    // ignore the gap after a pause (off screen, or covered) and one-off hitches such as a texture upload
+    if (dt <= 0 || dt > 250) return;
+    s.times.push(dt);
+    if (s.times.length > WINDOW) s.times.shift();
+    if (s.times.length < WINDOW || now - s.changed < COOLDOWN_MS) return;
+    const avg = s.times.reduce((t, x) => t + x, 0) / s.times.length;
+    let next = s.dpr;
+    if (avg > SLOW_MS && s.dpr > MIN_DPR) {
+      next = Math.max(MIN_DPR, s.dpr - STEP);
+      s.fastSince = 0;
+    } else if (avg < FAST_MS && s.dpr < s.max) {
+      if (!s.fastSince) s.fastSince = now;
+      // only after a couple of seconds of headroom, so it never flickers between two sizes
+      if (now - s.fastSince > 2000) next = Math.min(s.max, s.dpr + STEP);
+    } else {
+      s.fastSince = 0;
+    }
+    if (next !== s.dpr) {
+      s.dpr = next;
+      s.changed = now;
+      s.fastSince = 0;
+      s.times.length = 0;
+      setDpr(next);
+    }
+  });
+  return null;
+}
+
 export default function CanvasHost({ children, shadows, dpr, frameloop, camera, gl, compiled, onCreated, onCompiled, onReady }) {
   return (
     <Canvas
@@ -95,6 +147,7 @@ export default function CanvasHost({ children, shadows, dpr, frameloop, camera, 
         {children}
         <PrecompileScene onDone={onCompiled} />
         {compiled && <FirstFrames onReady={onReady} />}
+        {compiled && <AdaptiveResolution />}
       </Suspense>
     </Canvas>
   );

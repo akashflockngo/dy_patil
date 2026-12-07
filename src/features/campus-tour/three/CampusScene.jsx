@@ -4,11 +4,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Environment, Html, useTexture } from '@react-three/drei';
 import { TiltShift2 } from '@react-three/postprocessing';
-import { Grade, HDRI, canvasTexture, isConstrainedGPU, preloadAssets } from '../../../three/shared/common.jsx';
+import { Grade, HDRI, ThrottledShadows, canvasTexture, isConstrainedGPU, preloadAssets } from '../../../three/shared/common.jsx';
 
 export const PRELOAD_URLS = preloadAssets({
   hdri: [HDRI.sky],
-  textures: ['/assets/textures/leafy_grass/nor_gl.jpg']
+  textures: ['/3d/textures/leafy_grass/nor_gl.jpg']
 });
 import { sectionProgress } from '../../../hooks/useScrollProgress.js';
 import { rng, smooth, lerp, clamp } from '../../../utils/math.js';
@@ -292,7 +292,7 @@ function useSitePlan() {
 
 function Ground() {
   const plan = useSitePlan();
-  const grassN = useTexture('/assets/textures/leafy_grass/nor_gl.jpg');
+  const grassN = useTexture('/3d/textures/leafy_grass/nor_gl.jpg');
   const n = useMemo(() => {
     const c = grassN.clone();
     c.wrapS = c.wrapT = THREE.RepeatWrapping;
@@ -437,7 +437,7 @@ function Trees() {
     () => ({ crown: crownGeo(1.3), trunk: new THREE.CylinderGeometry(0.08, 0.14, 1, 6) }),
     []
   );
-  const leafN = useTexture('/assets/textures/leafy_grass/nor_gl.jpg');
+  const leafN = useTexture('/3d/textures/leafy_grass/nor_gl.jpg');
   const leaf = useMemo(() => {
     const c = leafN.clone();
     c.wrapS = c.wrapT = THREE.RepeatWrapping;
@@ -882,6 +882,7 @@ export default function CampusScene({ sectionRef, active, onStop, onPick }) {
         </Html>
       ))}
       <Director sectionRef={sectionRef} onStop={onStop} />
+      <ThrottledShadows every={3} />
       <Grade bloom={0.35} threshold={0.92} vignette={0.5}>
         <TiltShift2 blur={0.08} />
       </Grade>

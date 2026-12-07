@@ -1,5 +1,5 @@
 import '../../../three/trackLoading.js'; // before this module's downloads start
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, useGLTF, useTexture, Text } from '@react-three/drei';
@@ -14,7 +14,9 @@ import {
   isConstrainedGPU,
   preloadAssets
 } from '../../../three/shared/common.jsx';
-import { heroPhases } from '../heroTimeline.js';
+import { ENTER_AT, heroPhases } from '../heroTimeline.js';
+import { walkAt, walkCamera } from '../interiorWalk.js';
+import InteriorWalk, { INTERIOR_ORIGIN } from './InteriorWalk.jsx';
 import { smooth, lerp, clamp } from '../../../utils/math.js';
 
 const GATE_H = 6.0;
@@ -378,14 +380,48 @@ function keyAt(t) {
   return { p: a.p.map((v, k) => lerp(v, b.p[k], e)), l: a.l.map((v, k) => lerp(v, b.l[k], e)) };
 }
 
-function Director({ sectionRef, doors }) {
-  const { camera, pointer } = useThree();
-  const state = useRef({ p: 0, look: new THREE.Vector3(0, 3.4, 0) });
+const GATE_FOV = 38;
+/** inside, a wider lens so a doorway and the room behind it fit a phone held upright */
+const interiorFov = (aspect) => (aspect < 0.8 ? 64 : aspect < 1.2 ? 52 : 46);
+
+/** the gate's dawn glow; inside, light walls would bloom into a haze over the photographs */
+const GATE_BLOOM = 0.7;
+const INSIDE_BLOOM = 0.12;
+
+function Director({ sectionRef, doors, bloom }) {
+  const { camera, pointer, size } = useThree();
+  const state = useRef({ p: 0, w: 0, inside: false, look: new THREE.Vector3(0, 3.4, 0) });
 
   useFrame((_, dt) => {
-    const target = heroPhases(sectionRef.current).gate;
+    const phases = heroPhases(sectionRef.current);
     const s = state.current;
-    s.p = lerp(s.p, target, 1 - Math.exp(-dt * 3.2));
+    const ease = 1 - Math.exp(-dt * 3.2);
+    // the change of scene happens under the full light (veilAt), on the raw scroll position, so it
+    // always lines up with the light whatever the camera's easing is doing
+    const inside = phases.gate >= ENTER_AT;
+    if (inside !== s.inside) {
+      s.inside = inside;
+      if (bloom.current) bloom.current.intensity = inside ? INSIDE_BLOOM : GATE_BLOOM;
+      s.w = walkAt(phases.walk); // arrive in place rather than easing in from the gate
+      s.p = phases.gate;
+    }
+    const fov = inside ? interiorFov(size.width / size.height) : GATE_FOV;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+
+    if (inside) {
+      s.w = lerp(s.w, walkAt(phases.walk), ease);
+      const k = walkCamera(s.w);
+      const [ox, oy, oz] = INTERIOR_ORIGIN;
+      camera.position.set(k.p[0] + ox + pointer.x * 0.12, k.p[1] + oy + pointer.y * 0.06, k.p[2] + oz);
+      s.look.set(k.l[0] + ox, k.l[1] + oy, k.l[2] + oz);
+      camera.lookAt(s.look);
+      return;
+    }
+
+    s.p = lerp(s.p, phases.gate, ease);
     const k = keyAt(s.p);
     camera.position.set(k.p[0] + pointer.x * 0.35, k.p[1] + pointer.y * 0.15, k.p[2]);
     s.look.set(k.l[0], k.l[1], k.l[2]);
@@ -399,8 +435,44 @@ function Director({ sectionRef, doors }) {
   return null;
 }
 
+/**
+ * The building is built once the page has finished loading and the browser is idle, so its photos
+ * never compete with the gate for the first screen. If the visitor scrolls towards it first, it is
+ * built straight away.
+ */
+function LateInterior({ sectionRef }) {
+  const [go, setGo] = useState(false);
+  useEffect(() => {
+    if (go) return undefined;
+    let idle = 0;
+    let timer = 0;
+    const start = () => {
+      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(() => setGo(true), { timeout: 3000 });
+      else timer = setTimeout(() => setGo(true), 800);
+    };
+    const html = document.documentElement;
+    if ('loaded' in html.dataset) start();
+    const watch = new MutationObserver(() => 'loaded' in html.dataset && start());
+    watch.observe(html, { attributes: true, attributeFilter: ['data-loaded'] });
+    return () => {
+      watch.disconnect();
+      if (idle) window.cancelIdleCallback?.(idle);
+      clearTimeout(timer);
+    };
+  }, [go]);
+  useFrame(() => {
+    if (!go && heroPhases(sectionRef.current).gate > 0.3) setGo(true);
+  });
+  return go ? (
+    <Suspense fallback={null}>
+      <InteriorWalk />
+    </Suspense>
+  ) : null;
+}
+
 export default function GateScene({ sectionRef }) {
   const doors = useRef([]);
+  const bloom = useRef(null);
   const shadowSize = useMemo(() => (isConstrainedGPU() ? [1024, 1024] : [2048, 2048]), []);
   return (
     <>
@@ -430,8 +502,9 @@ export default function GateScene({ sectionRef }) {
       <StreetLamps />
       <Plants />
       <Atmosphere />
-      <Director sectionRef={sectionRef} doors={doors} />
-      <Grade bloom={0.7} threshold={0.82} vignette={0.6} />
+      <LateInterior sectionRef={sectionRef} />
+      <Director sectionRef={sectionRef} doors={doors} bloom={bloom} />
+      <Grade bloom={GATE_BLOOM} threshold={0.82} vignette={0.6} bloomRef={bloom} />
     </>
   );
 }

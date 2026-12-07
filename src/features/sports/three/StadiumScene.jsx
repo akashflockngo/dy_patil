@@ -6,7 +6,7 @@ import { Grade, HDRI, canvasTexture, drawCrest, preloadAssets } from '../../../t
 
 export const PRELOAD_URLS = preloadAssets({
   hdri: [HDRI.night],
-  textures: ['/assets/textures/leafy_grass/nor_gl.jpg']
+  textures: ['/3d/textures/leafy_grass/nor_gl.jpg']
 });
 import { sectionProgress } from '../../../hooks/useScrollProgress.js';
 import { clamp, lerp, rng, smooth } from '../../../utils/math.js';
@@ -23,7 +23,7 @@ const STUMP_Z = -10.06;
 
 // ---------- turf ----------
 function Field() {
-  const grassN = useTexture('/assets/textures/leafy_grass/nor_gl.jpg');
+  const grassN = useTexture('/3d/textures/leafy_grass/nor_gl.jpg');
   const tex = useMemo(() => {
     const t = canvasTexture(2048, 2048, (x, w, h) => {
       for (let i = 0; i < 28; i++) {

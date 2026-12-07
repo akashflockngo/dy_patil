@@ -23,7 +23,7 @@ export const SCHOOL_DETAILS = {
     tagline: 'A four-year B.Des and a two-year M.Des, taught through studio projects and industry internships.',
     overview:
       'The School of Design is built around studio projects, live collaborations with industry and internships, close to the MIDC industrial area. It offers the four-year B.Des and the two-year M.Des.',
-    photo: '/media/campus/c8.jpg',
+    photo: '/media/campus/c3.jpg',
     source: `${SITE}/school-of-design-pune`
   },
   engg: {
@@ -36,7 +36,7 @@ export const SCHOOL_DETAILS = {
       { name: 'Prof. Shakil Tamboli', role: 'Head, CSE (AIML) & AIDS' },
       { name: 'Dr. Moresh Mukhedkar', role: 'Head, Civil Engineering' }
     ],
-    photo: '/media/infra/infra1.jpg',
+    photo: '/media/life/mentoring.jpg',
     source: `${SITE}/school-of-engineering-pune`
   },
   hosp: {
@@ -47,7 +47,7 @@ export const SCHOOL_DETAILS = {
       { name: 'Dr. Girish Deore', role: 'Dean' },
       { name: 'Prof. Anup Dumbre', role: 'Head of Academics' }
     ],
-    photo: '/media/infra/infra4.jpg',
+    photo: '/media/life/cafeteria.jpg',
     source: `${SITE}/school-of-hospitality-pune`
   },
   law: {
@@ -56,7 +56,7 @@ export const SCHOOL_DETAILS = {
       'The School of Law offers the five-year BBA-LLB and the three-year LLB, both approved by the Bar Council of India. Teaching uses case studies, debates, moot courts, internships and time with law firms.',
     approvals: ['Bar Council of India (BCI), New Delhi'],
     people: [{ name: 'Prof. Dr. Rohan Das', role: 'Principal (in charge)' }],
-    photo: '/media/library/lib1.jpg',
+    photo: '/media/convocation/v5.jpg',
     source: `${SITE}/school-of-law-pune`
   },
   mgmt: {
@@ -69,7 +69,7 @@ export const SCHOOL_DETAILS = {
       { name: 'Dr. Mohmad Altaf Tali', role: 'HOD, BBA & MBA' },
       { name: 'Dr. Sunita Jadhav', role: 'HOD, BCA & MCA' }
     ],
-    photo: '/media/campus/c1.jpg',
+    photo: '/media/convocation/v4.jpg',
     source: `${SITE}/school-of-management-pune`
   },
   pharm: {
@@ -81,7 +81,7 @@ export const SCHOOL_DETAILS = {
       { name: 'Prof. Dr. Sunil L. Harer', role: 'Principal' },
       { name: 'Dr. Atul A. Deshmukh', role: 'Head, School of Pharmacy' }
     ],
-    photo: '/media/campus/c12.jpg',
+    photo: '/media/campus/c7.jpg',
     source: `${SITE}/school-of-pharmacy-pune`
   }
 };

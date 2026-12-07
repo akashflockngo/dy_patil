@@ -44,35 +44,35 @@ export const CAMPUS_STOPS = [
     kicker: 'Ambi, Talegaon Dabhade',
     title: 'The 80-acre campus',
     text: 'Academic blocks, hostels, lawns and the stadium sit together on one residential campus, with the hills of the Maval region behind.',
-    photos: [`${M}/campus/aerial.jpg`, `${M}/campus/c6.jpg`, `${M}/campus/c2.jpg`]
+    photos: [`${M}/campus/aerial.jpg`, `${M}/campus/c2.jpg`]
   },
   {
     id: 'academic',
     kicker: 'Learning spaces',
     title: 'The academic blocks',
     text: 'Classrooms, computer labs, design studios, workshops, conference halls and amphitheatres.',
-    photos: [`${M}/campus/c1.jpg`, `${M}/campus/c9.jpg`, `${M}/campus/c5.jpg`]
+    photos: [`${M}/campus/c1.jpg`, `${M}/campus/c9.jpg`]
   },
   {
     id: 'crimson',
     kicker: 'Across the lawns',
     title: 'The red building',
     text: 'The red-and-white block facing the central lawn is the building most visitors recognise first from photographs of the campus.',
-    photos: [`${M}/campus/c12.jpg`, `${M}/campus/c8.jpg`]
+    photos: [`${M}/campus/c12.jpg`, `${M}/campus/c10.jpg`]
   },
   {
     id: 'hostel',
     kicker: 'Residential life',
     title: 'Hostels with a hill view',
     text: 'Furnished rooms with study desks and wardrobes. Hostel residents can use the gymnasium and cricket ground at set times.',
-    photos: [`${M}/hostel/h1.jpg`, `${M}/hostel/h14.jpg`, `${M}/hostel/h3.jpg`]
+    photos: [`${M}/hostel/h7.jpg`, `${M}/hostel/h8.jpg`, `${M}/hostel/h4.jpg`]
   },
   {
     id: 'hospital',
     kicker: 'Health care on campus',
     title: 'Pushpalata D Y Patil Hospital',
     text: 'A NABH-accredited multispeciality hospital on the same campus, with an emergency and trauma centre open 24 hours.',
-    photos: [`${M}/hospital/building.jpg`, `${M}/hospital/ct-scanner.jpg`, `${M}/hospital/ward.jpg`]
+    photos: [`${M}/hospital/ct-scanner.jpg`, `${M}/hospital/ward.jpg`]
   },
   {
     id: 'stadium',
@@ -98,9 +98,7 @@ export const LIBRARY = {
     `${M}/library/lib6.jpg`,
     `${M}/library/lib1.jpg`,
     `${M}/library/lib4.jpg`,
-    `${M}/library/lib5.jpg`,
-    `${M}/library/lib2.jpg`,
-    `${M}/library/lib3.jpg`
+    `${M}/library/lib5.jpg`
   ],
   facts: [
     ['Smart e-terminals', 'Find a title on the shelves and read its abstract before borrowing.'],
@@ -120,7 +118,7 @@ export const LIBRARY = {
 
 export const SPORTS = {
   video: `${M}/video/sports.mp4`,
-  poster: `${M}/sports/sport1.jpg`,
+  poster: `${M}/sports/sport8.jpg`,
   // as listed on the university's hostel and sports pages
   disciplines: ['Cricket', 'Football', 'Basketball', 'Volleyball', 'Gymnasium'],
   photos: [
@@ -183,8 +181,6 @@ export const HOSPITAL = {
   diagnostics:
     'MRI, CT, X-ray, ultrasound, mammography and bone densitometry; 2D echo, ECG, EEG, EMG, Holter and treadmill tests; pathology, microbiology and biochemistry laboratories; endoscopy; and blood and blood-component services.',
   photos: [
-    { src: `${M}/hospital/ct-scanner.jpg`, alt: 'CT scanner in the radiology department' },
-    { src: `${M}/hospital/ward.jpg`, alt: 'A general ward' },
     { src: `${M}/hospital/private-room.jpg`, alt: 'A private room overlooking the garden' },
     { src: `${M}/hospital/ultrasound.jpg`, alt: 'Ultrasound examination room' },
     { src: `${M}/hospital/ward-xray.jpg`, alt: 'Ward with a mobile X-ray unit' }
@@ -302,7 +298,7 @@ export const NEWS = [
 export const CONVOCATION = {
   backdrop: `${M}/convocation/v13.jpg`,
   photos: [
-    `${M}/convocation/v13.jpg`,
+    `${M}/convocation/v10.jpg`,
     `${M}/convocation/v7.jpg`,
     `${M}/convocation/v15.jpg`,
     `${M}/convocation/v2.jpg`,

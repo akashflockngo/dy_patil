@@ -14,8 +14,9 @@
     "audit:site": "node scripts/audit-site.mjs",
     "test:e2e": "playwright test",
     "serve:dist": "node scripts/serve-dist.mjs",
+    "build:posters": "node scripts/build-posters.mjs",
+    "measure:scroll": "node scripts/measure-scroll.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
-    "build:hero-film": "node scripts/build-hero-film.mjs",
     "verify": "npm run lint && npm test && npm run build && npm run check:budgets && npm run test:e2e"
   },
   "dependencies": {

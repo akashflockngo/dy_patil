@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { useApp } from '../../app/providers/AppProvider.jsx';
-import { isConstrainedGPU } from '../../utils/device.js';
+import { isConstrainedGPU, keepsScenes } from '../../utils/device.js';
 import { onPremountRequest, setCanvasReady } from '../../three/canvasEvents.js';
 
 // A chapter's canvas is built when it comes within MOUNT_MARGIN of the viewport, or earlier when the
@@ -46,7 +46,7 @@ export default function LazyCanvas({
   const recoveries = useRef(0);
   const cleanupCanvas = useRef(null);
   const sectionId = useRef('');
-  const keepAlive = useMemo(() => !isConstrainedGPU(), []);
+  const keepAlive = useMemo(() => keepsScenes(), []);
 
   const adaptiveDpr = useMemo(() => {
     if (dpr) return dpr;

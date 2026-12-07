@@ -25,6 +25,7 @@ import NewsSection from '../features/community/sections/NewsSection.jsx';
 import ConvocationSection from '../features/convocation/sections/ConvocationSection.jsx';
 import ApplySection from '../features/admissions/sections/ApplySection.jsx';
 import FaqSection from '../features/admissions/sections/FaqSection.jsx';
+import { isReturningVisit } from './returnVisit.js';
 
 const LazyDetailPage = lazy(() => loadDetailPages().then((m) => ({ default: m.DetailPage })));
 
@@ -75,7 +76,8 @@ function AppShell() {
   const homeMounted = homeBuilt.current;
   const homeMain = useRef(null);
   // home content rises into view as it is scrolled to; whatever starts on screen is still under the loading screen
-  useReveal(homeMain, { active: homeMounted });
+  // a return visit opens as it was left: what is on screen is already shown, only what comes later reveals
+  useReveal(homeMain, { active: homeMounted, animateVisible: !isReturningVisit() });
 
   useEffect(() => {
     initLenis();
