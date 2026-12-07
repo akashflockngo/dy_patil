@@ -68,7 +68,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .brand-type b { font-family: var(--display); font-size: 1.22rem; letter-spacing: 0.04em; }
 .brand-type small { font-size: 0.75rem; letter-spacing: 0.08em; opacity: 0.8; font-weight: 600; }
 .nav-links { display: flex; gap: clamp(1rem, 2vw, 2rem); align-items: center; }
-.nav-mobile-apply { display: none; }
+.nav-drawer-kicker, .nav-num, .nav-drawer-foot, .nav-scrim { display: none; }
 .nav-links a { font-size: 0.88rem; font-weight: 600; position: relative; padding: 0.3rem 0; opacity: 0.9; }
 .nav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px; background: var(--crimson-l); transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
 .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); transform-origin: left; }
